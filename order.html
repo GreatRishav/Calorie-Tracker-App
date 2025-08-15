@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Order System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Order Your Food</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div class="flash">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('place_order') }}" method="post">
+            <div class="form-group">
+                <label for="restaurant">Select Restaurant:</label>
+                <select id="restaurant" name="restaurant" onchange="updateFoodItems()">
+                    <option value="">Select...</option>
+                    {% for restaurant in restaurants %}
+                    <option value="{{ restaurant }}">{{ restaurant }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        
+            <div class="form-group">
+                <label for="food_item">Select Food Item:</label>
+                <select id="food_item" name="food_item">
+                    <option value="">Select a restaurant first</option>
+                </select>
+            </div>
+        
+            <div class="form-group">
+                <label for="quantity">Quantity:</label>
+                <input type="number" id="quantity" name="quantity" min="1" required>
+            </div>
+        
+            <div class="form-group">
+                <label for="health_concern">Health Concern:</label>
+                <select id="health_concern" name="health_concern">
+                    <option value="">None</option>
+                    <option value="cholesterol">Cholesterol</option>
+                    <option value="influenza">Influenza</option>
+                </select>
+            </div>
+        
+            <button type="submit" class="btn">Place Order</button>
+        </form>
+        
+    </div>
+
+    <script>
+        function updateFoodItems() {
+            const restaurantSelect = document.getElementById('restaurant');
+            const foodItemSelect = document.getElementById('food_item');
+            const selectedRestaurant = restaurantSelect.value;
+
+            // Clear current options
+            foodItemSelect.innerHTML = '';
+
+            // Food items data
+            const foodItems = {
+                "Pizza Place": {
+                    "Margherita Pizza": 10,
+                    "Pepperoni Pizza": 12,
+                    "Veggie Pizza": 9
+                },
+                "Burger Joint": {
+                    "Cheeseburger": 8,
+                    "Veggie Burger": 7,
+                    "Double Burger": 10
+                },
+                "Sushi Spot": {
+                    "California Roll": 12,
+                    "Nigiri": 15,
+                    "Sashimi": 18
+                }
+            };
+
+            if (selectedRestaurant) {
+                const items = foodItems[selectedRestaurant];
+                for (const item in items) {
+                    const option = document.createElement('option');
+                    option.value = item;
+                    option.textContent = `${item} - $${items[item]}`;
+                    foodItemSelect.appendChild(option);
+                }
+            } else {
+                foodItemSelect.innerHTML = '<option value="">Select a restaurant first</option>';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition Information</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        *
+        {
+            margin:0px;
+            box-sizing: border-box;
+        }
+
+        #hea
+        {
+            font-size:7vmax;
+            background-color: orangered;
+            color:white;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+
+        #food-form {
+            margin-top:5vmax;
+            text-align: center;
+            margin-bottom: 20px;
+            display:flex;
+            flex-direction:column;
+            justify-content:center;
+            align-items:center;
+        }
+
+        #lfform
+        {
+            font-size:5vmax;
+            color:orangered;
+            text-shadow:0.1vmax 0.1vmax 0.1vmax rgb(212, 64, 10)
+        }
+
+        input[type="text"] {
+            padding: 5px;
+            margin-right: 10px;
+        }
+
+        #food-name
+        {
+            height:4vmax;
+            width:36vmax;
+            border:0.1vmax solid orangered;
+            border-radius: 1vmax;
+            margin-bottom:1vmax;
+        }
+
+        #submit-Btn
+        {
+            border:0.1vmax solid orangered;
+            border-radius: 1vmax;
+            padding: 5px 10px;
+            width:15vmax;
+            height:4vmax;
+            background-color: rgb(228, 90, 40);
+            color:white;
+            font-size:1.5vmax;
+        }
+
+        #nutrition-table
+        {
+            width:90vmax;
+            margin-left:5vmax;
+            border-collapse: collapse;
+        }
+
+        .table-box
+        {
+            border:0.2vmax solid orangered;
+            border-radius:1vmax;
+            font-size:1.5vmax;
+            margin-left:1vmax;
+            margin-right:1vmax;
+            text-align:center;
+            height:3vmax;
+        }
+
+        td
+        {
+            font-size:2vmax;
+            color:rgb(238, 85, 30);
+            padding: 1vmax;
+        }
+
+        /* Media Queries */
+        @media (max-width: 1024px) {
+            #hea {
+                font-size: 6vmax;
+            }
+
+            #lfform {
+                font-size: 4vmax;
+            }
+
+            #food-name {
+                width: 30vmax;
+            }
+
+            #submit-Btn {
+                width: 12vmax;
+                height: 3.5vmax;
+                font-size: 1.2vmax;
+            }
+
+            #nutrition-table {
+                width: 80vmax;
+                margin-left: 3vmax;
+            }
+
+            .table-box {
+                font-size: 1.2vmax;
+            }
+
+            td {
+                font-size: 1.8vmax;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #hea {
+                font-size: 5vmax;
+            }
+
+            #lfform {
+                font-size: 3vmax;
+            }
+
+            #food-name {
+                width: 24vmax;
+            }
+
+            #submit-Btn {
+                width: 10vmax;
+                height: 3vmax;
+                font-size: 1vmax;
+            }
+
+            #nutrition-table {
+                width: 70vmax;
+                margin-left: 2vmax;
+            }
+
+            .table-box {
+                font-size: 1vmax;
+            }
+
+            td {
+                font-size: 1.5vmax;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #hea {
+                font-size: 4vmax;
+            }
+
+            #lfform {
+                font-size: 2.5vmax;
+            }
+
+            #food-name {
+                width: 20vmax;
+            }
+
+            #submit-Btn {
+                width: 8vmax;
+                height: 2.5vmax;
+                font-size: 0.9vmax;
+            }
+
+            #nutrition-table {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .table-box {
+                font-size: 0.9vmax;
+            }
+
+            td {
+                font-size: 1.2vmax;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="hea">Nutrition Information</div>
+    <form id="food-form">
+        <label id="lfform" for="food-name">Enter Food Name(s):</label>
+        <input type="text" id="food-name" placeholder="e.g., biryani">
+        <button id="submit-Btn" type="submit">Get Nutrition Info</button>
+    </form>
+    <table id="nutrition-table">
+        <thead>
+            <tr>
+                <th class="table-box">Name</th>
+                <th class="table-box">Protein (g)</th>
+                <th class="table-box">Calcium (g)</th>
+                <th class="table-box">Fat (g)</th>
+                <th class="table-box">Carbs (g)</th>
+                <th class="table-box">Vitamins (g)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Data will be inserted here -->
+        </tbody>
+    </table>
+    <script>
+        document.getElementById('food-form').addEventListener('submit', async function(event) {
+            event.preventDefault(); // Prevent the form from submitting the default way
+
+            const foodName = document.getElementById('food-name').value.trim();
+            if (!foodName) {
+                alert('Please enter a food name.');
+                return;
+            }
+
+            // Split input into an array if multiple names are provided
+            const foodNames = foodName.split(',').map(name => name.trim());
+            const apiKey = 'd4D6dSOc81pTAOY2gsNZ0YhjkMlhStLJRoII5SJu'; // Replace with your actual API key
+            const nutritionTableBody = document.getElementById('nutrition-table').getElementsByTagName('tbody')[0];
+            nutritionTableBody.innerHTML = ''; // Clear previous results
+
+            for (const name of foodNames) {
+                const url = `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${apiKey}&query=${encodeURIComponent(name)}`;
+
+                try {
+                    const response = await fetch(url);
+                    const data = await response.json();
+
+                    if (data.foods && data.foods.length > 0) {
+                        const food = data.foods[0];
+                        const nutrients = food.foodNutrients.reduce((acc, nutrient) => {
+                            switch (nutrient.nutrientNumber) {
+                                case '203': // Protein
+                                    acc.protein = nutrient.value;
+                                    break;
+                                case '301': // Calcium
+                                    acc.calcium = nutrient.value / 1000; // Convert to grams
+                                    break;
+                                case '204': // Fat
+                                    acc.fat = nutrient.value;
+                                    break;
+                                case '205': // Carbohydrates
+                                    acc.carbs = nutrient.value;
+                                    break;
+                                case '318': // Vitamin A
+                                    acc.vitaminA = nutrient.value;
+                                    break;
+                                case '401': // Vitamin C
+                                    acc.vitaminC = nutrient.value;
+                                    break;
+                            }
+                            return acc;
+                        }, { protein: 0, calcium: 0, fat: 0, carbs: 0, vitaminA: 0, vitaminC: 0 });
+
+                        const vitamins = (nutrients.vitaminA + nutrients.vitaminC) / 1000; // Convert to grams
+
+                        const row = nutritionTableBody.insertRow();
+                        row.insertCell().textContent = name;
+                        row.insertCell().textContent = nutrients.protein;
+                        row.insertCell().textContent = nutrients.calcium;
+                        row.insertCell().textContent = nutrients.fat;
+                        row.insertCell().textContent = nutrients.carbs;
+                        row.insertCell().textContent = vitamins;
+
+                    } else {
+                        console.error('No data found for', name);
+                    }
+
+                } catch (error) {
+                    console.error('Error fetching data:', error);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

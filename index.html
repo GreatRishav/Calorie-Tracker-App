@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health On Board</title>
+  <style>
+    * {
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Arial', sans-serif;
+        background-color: #f8f9fa;
+        color: #333;
+    }
+
+    .nav_top {
+        height: 100px;
+        background-color: #ff5722;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    #top_note {
+        font-size: 2.5rem;
+        text-align: center;
+        padding: 10px;
+    }
+
+    .nav_line {
+        background-color: #ff5722;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 50px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .vitalnav {
+        display: flex;
+        gap: 50px;
+    }
+
+    .vitalnav button {
+        background-color: #ff5722;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 10px 20px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.3s;
+    }
+
+    .vitalnav button:hover {
+        background-color: #e64a19;
+        transform: scale(1.05);
+    }
+
+    .main {
+        padding: 20px;
+        margin: 20px auto;
+        max-width: 900px;
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        transform: translateY(75%);
+    }
+
+    .big_main
+    {
+      display:flex;
+      flex-direction:column;
+    }
+
+    .mainBeg {
+        font-size: 2.5rem;
+        color: #ff5722;
+        margin-bottom: 20px;
+    }
+
+    .bdy_btns {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+    }
+
+    .bdy_btns button {
+        background-color: #ff5722;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 15px 25px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.3s;
+    }
+
+    .bdy_btns button:hover {
+        background-color: #e64a19;
+        transform: scale(1.05);
+    }
+
+    #bdy_btn3 {
+    background-color: #ff5722; 
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 15px 25px;
+    font-size: 1rem;
+    width: 40%; 
+    cursor: pointer;
+    box-shadow: 0.1vmax 0.1vmax 0.1vmax #f03c05;
+    transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    margin-top:2vmax;
+}
+
+#bdy_btn3:hover {
+    background-color: #e64a19; 
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); 
+}
+
+
+    @media (max-width: 600px) {
+        .nav_line {
+            flex-direction: column;
+            border: none;
+        }
+
+        .vitalnav {
+            flex-direction: column;
+            gap: 15px;
+            transform: translateY(40%);
+        }
+
+        .bdy_btns {
+            flex-direction: column;
+        }
+
+        #bdy_btn3{
+            flex-direction: column;
+        }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav_top">
+    <div id="top_note">
+      Let's Know the Food Better!
+    </div>
+  </div>
+
+  <div class="nav_line">
+    <div class="vitalnav">
+      <button id="nl1" onclick="window.location.href='/content'">Content</button>
+      <button id="nl2" onclick="window.location.href='/aboutus'">About Us</button>
+      <button id="nl3" onclick="window.location.href='/customer'">Customer Care</button>
+    </div>
+  </div>
+
+    <div class="main">
+      <div class="mainBeg">
+        Go Ahead to Know Your Food Better
+      </div>
+      <div class="bdy_btns">
+        <button id="bdy_btn1" type="button" onclick="window.location.href='/abc'">
+          Check the Food That Suits You
+        </button>
+        <button id="bdy_btn2" type="button" onclick="window.location.href='/nutrients'">
+          Check the Nutrients That Your Food Got
+        </button>
+      </div>
+      <div class="lst_btn">
+        <form action="/order" method="GET">
+            <button id="bdy_btn3" type="submit">
+                Order Me!
+            </button>
+        </form>
+    </div>    
+    </div>
+
+    <script src="test.js"></script>
+
+</body>
+</html>

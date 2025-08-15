@@ -1,0 +1,6984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Compatibility</title>
+    <style>
+        * {
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            font-family: Arial, sans-serif;
+        }
+
+        .main {
+            color: white;
+            background-color: orangered;
+            font-size: 3vmax;
+            text-align: center;
+            padding: 1vmax;
+        }
+
+        .big_container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-top: 5vmax;
+        }
+
+        .container {
+            border-radius: 8px;
+            box-shadow: 0 0 1vmax rgb(252, 113, 63);
+            width: 25vmax;
+            height: 30vmax;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: white;
+        }
+
+        #imp1 {
+            font-size: 2vmax;
+            margin-bottom: 2.5vmax;
+            color: orangered;
+        }
+
+        #checker-form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 0.5vmax;
+            font-size: 1.5vmax;
+        }
+
+        input {
+            border: 0.2px solid rgb(247, 119, 72);
+            border-radius: 0.5vmax;
+            padding: 1vmax;
+            margin-bottom: 1vmax;
+        }
+
+        button {
+            padding: 10px;
+            border: 0.1vmax solid transparent;
+            border-radius: 4px;
+            background-color: rgb(233, 109, 64);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: rgb(236, 75, 16);
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 1.6vmax;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <div class="main">
+        <h1>Check Your Food Compatibility</h1>
+    </div>
+    <div class="big_container">
+        <div class="container">
+            <div id="imp1" style="text-align:center; color:black;">Functionality for food compatibility.</div>
+            <form id="checker-form">
+                <label for="disease">Enter Disease:</label>
+                <input type="text" id="disease" name="disease" required>
+                
+                <label for="food">Enter Food:</label>
+                <input type="text" id="food" name="food" required>
+                
+                <button type="submit">Check Compatibility</button>
+            </form>
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const csvData =`
+disease,food,Compatible
+Influenza,Apple,Yes
+Influenza,Banana,No
+Influenza,Mango,Yes
+Influenza,Burger,No
+Influenza,Pizza,Yes
+Influenza,Biryani,No
+Influenza,Spinach,Yes
+Influenza,Broccoli,No
+Influenza,Chicken,Yes
+Influenza,Salmon,No
+Influenza,Eggs,Yes
+Influenza,Milk,No
+Influenza,Almonds,Yes
+Influenza,Oats,No
+Influenza,Sweet Potatoes,Yes
+Influenza,Quinoa,No
+Influenza,Greek Yogurt,Yes
+Influenza,Tomatoes,No
+Influenza,Bell Peppers,Yes
+Influenza,Carrots,No
+Influenza,Avocado,Yes
+Influenza,Nuts,No
+Influenza,Chia Seeds,Yes
+Influenza,Olive Oil,No
+Influenza,Garlic,Yes
+Influenza,Yogurt,No
+Influenza,Peas,Yes
+Influenza,Rice,No
+Influenza,Lentils,Yes
+Influenza,Beans,No
+Influenza,Tofu,Yes
+Influenza,Pasta,No
+Influenza,Tuna,Yes
+Influenza,Shrimp,No
+Influenza,Turkey,Yes
+Influenza,Beef,No
+Influenza,Pork,Yes
+Influenza,Cheese,No
+Influenza,Honey,Yes
+Influenza,Applesauce,No
+Influenza,Whole Wheat Bread,Yes
+Influenza,Cottage Cheese,No
+Influenza,Butter,Yes
+Influenza,Soy Milk,No
+Influenza,Dark Chocolate,Yes
+Influenza,Blueberries,No
+Influenza,Strawberries,Yes
+Influenza,Oranges,No
+Influenza,Grapes,Yes
+Influenza,Pineapple,No
+Influenza,Peppers,Yes
+Influenza,Zucchini,No
+Influenza,Cucumber,Yes
+Influenza,Celery,No
+Influenza,Onions,Yes
+Influenza,Kale,No
+Influenza,Brussels Sprouts,Yes
+Influenza,Cauliflower,No
+Influenza,Squash,Yes
+Influenza,Sweet Corn,No
+Influenza,Mushrooms,Yes
+Common Cold,Apple,No
+Common Cold,Banana,Yes
+Common Cold,Mango,No
+Common Cold,Burger,Yes
+Common Cold,Pizza,No
+Common Cold,Biryani,Yes
+Common Cold,Spinach,No
+Common Cold,Broccoli,Yes
+Common Cold,Chicken,No
+Common Cold,Salmon,Yes
+Common Cold,Eggs,No
+Common Cold,Milk,Yes
+Common Cold,Almonds,No
+Common Cold,Oats,Yes
+Common Cold,Sweet Potatoes,No
+Common Cold,Quinoa,Yes
+Common Cold,Greek Yogurt,No
+Common Cold,Tomatoes,Yes
+Common Cold,Bell Peppers,No
+Common Cold,Carrots,Yes
+Common Cold,Avocado,No
+Common Cold,Nuts,Yes
+Common Cold,Chia Seeds,No
+Common Cold,Olive Oil,Yes
+Common Cold,Garlic,No
+Common Cold,Yogurt,Yes
+Common Cold,Peas,No
+Common Cold,Rice,Yes
+Common Cold,Lentils,No
+Common Cold,Beans,Yes
+Common Cold,Tofu,No
+Common Cold,Pasta,Yes
+Common Cold,Tuna,No
+Common Cold,Shrimp,Yes
+Common Cold,Turkey,No
+Common Cold,Beef,Yes
+Common Cold,Pork,No
+Common Cold,Cheese,Yes
+Common Cold,Honey,No
+Common Cold,Applesauce,Yes
+Common Cold,Whole Wheat Bread,No
+Common Cold,Cottage Cheese,Yes
+Common Cold,Butter,No
+Common Cold,Soy Milk,Yes
+Common Cold,Dark Chocolate,No
+Common Cold,Blueberries,Yes
+Common Cold,Strawberries,No
+Common Cold,Oranges,Yes
+Common Cold,Grapes,No
+Common Cold,Pineapple,Yes
+Common Cold,Peppers,No
+Common Cold,Zucchini,Yes
+Common Cold,Cucumber,No
+Common Cold,Celery,Yes
+Common Cold,Onions,No
+Common Cold,Kale,Yes
+Common Cold,Brussels Sprouts,No
+Common Cold,Cauliflower,Yes
+Common Cold,Squash,No
+Common Cold,Sweet Corn,Yes
+Common Cold,Mushrooms,No
+Tetanus,Apple,Yes
+Tetanus,Banana,No
+Tetanus,Mango,Yes
+Tetanus,Burger,No
+Tetanus,Pizza,Yes
+Tetanus,Biryani,No
+Tetanus,Spinach,Yes
+Tetanus,Broccoli,No
+Tetanus,Chicken,Yes
+Tetanus,Salmon,No
+Tetanus,Eggs,Yes
+Tetanus,Milk,No
+Tetanus,Almonds,Yes
+Tetanus,Oats,No
+Tetanus,Sweet Potatoes,Yes
+Tetanus,Quinoa,No
+Tetanus,Greek Yogurt,Yes
+Tetanus,Tomatoes,No
+Tetanus,Bell Peppers,Yes
+Tetanus,Carrots,No
+Tetanus,Avocado,Yes
+Tetanus,Nuts,No
+Tetanus,Chia Seeds,Yes
+Tetanus,Olive Oil,No
+Tetanus,Garlic,Yes
+Tetanus,Yogurt,No
+Tetanus,Peas,Yes
+Tetanus,Rice,No
+Tetanus,Lentils,Yes
+Tetanus,Beans,No
+Tetanus,Tofu,Yes
+Tetanus,Pasta,No
+Tetanus,Tuna,Yes
+Tetanus,Shrimp,No
+Tetanus,Turkey,Yes
+Tetanus,Beef,No
+Tetanus,Pork,Yes
+Tetanus,Cheese,No
+Tetanus,Honey,Yes
+Tetanus,Applesauce,No
+Tetanus,Whole Wheat Bread,Yes
+Tetanus,Cottage Cheese,No
+Tetanus,Butter,Yes
+Tetanus,Soy Milk,No
+Tetanus,Dark Chocolate,Yes
+Tetanus,Blueberries,No
+Tetanus,Strawberries,Yes
+Tetanus,Oranges,No
+Tetanus,Grapes,Yes
+Tetanus,Pineapple,No
+Tetanus,Peppers,Yes
+Tetanus,Zucchini,No
+Tetanus,Cucumber,Yes
+Tetanus,Celery,No
+Tetanus,Onions,Yes
+Tetanus,Kale,No
+Tetanus,Brussels Sprouts,Yes
+Tetanus,Cauliflower,No
+Tetanus,Squash,Yes
+Tetanus,Sweet Corn,No
+Tetanus,Mushrooms,Yes
+Influenza,Apple,No
+Influenza,Banana,Yes
+Influenza,Mango,No
+Influenza,Burger,Yes
+Influenza,Pizza,No
+Influenza,Biryani,Yes
+Influenza,Spinach,No
+Influenza,Broccoli,Yes
+Influenza,Chicken,No
+Influenza,Salmon,Yes
+Influenza,Eggs,No
+Influenza,Milk,Yes
+Influenza,Almonds,No
+Influenza,Oats,Yes
+Influenza,Sweet Potatoes,No
+Influenza,Quinoa,Yes
+Influenza,Greek Yogurt,No
+Influenza,Tomatoes,Yes
+Influenza,Bell Peppers,No
+Influenza,Carrots,Yes
+Influenza,Avocado,No
+Influenza,Nuts,Yes
+Influenza,Chia Seeds,No
+Influenza,Olive Oil,Yes
+Influenza,Garlic,No
+Influenza,Yogurt,Yes
+Influenza,Peas,No
+Influenza,Rice,Yes
+Influenza,Lentils,No
+Influenza,Beans,Yes
+Influenza,Tofu,No
+Influenza,Pasta,Yes
+Influenza,Tuna,No
+Influenza,Shrimp,Yes
+Influenza,Turkey,No
+Influenza,Beef,Yes
+Influenza,Pork,No
+Influenza,Cheese,Yes
+Influenza,Honey,No
+Influenza,Applesauce,Yes
+Influenza,Whole Wheat Bread,No
+Influenza,Cottage Cheese,Yes
+Influenza,Butter,No
+Influenza,Soy Milk,Yes
+Influenza,Dark Chocolate,No
+Influenza,Blueberries,Yes
+Influenza,Strawberries,No
+Influenza,Oranges,Yes
+Influenza,Grapes,No
+Influenza,Pineapple,Yes
+Influenza,Peppers,No
+Influenza,Zucchini,Yes
+Influenza,Cucumber,No
+Influenza,Celery,Yes
+Influenza,Onions,No
+Influenza,Kale,Yes
+Influenza,Brussels Sprouts,No
+Influenza,Cauliflower,Yes
+Influenza,Squash,No
+Influenza,Sweet Corn,Yes
+Influenza,Mushrooms,No
+Common Cold,Apple,Yes
+Common Cold,Banana,No
+Common Cold,Mango,Yes
+Common Cold,Burger,No
+Common Cold,Pizza,Yes
+Common Cold,Biryani,No
+Common Cold,Spinach,Yes
+Common Cold,Broccoli,No
+Common Cold,Chicken,Yes
+Common Cold,Salmon,No
+Common Cold,Eggs,Yes
+Common Cold,Milk,No
+Common Cold,Almonds,Yes
+Common Cold,Oats,No
+Common Cold,Sweet Potatoes,Yes
+Common Cold,Quinoa,No
+Common Cold,Greek Yogurt,Yes
+Common Cold,Tomatoes,No
+Common Cold,Bell Peppers,Yes
+Common Cold,Carrots,No
+Common Cold,Avocado,Yes
+Common Cold,Nuts,No
+Common Cold,Chia Seeds,Yes
+Common Cold,Olive Oil,No
+Common Cold,Garlic,Yes
+Common Cold,Yogurt,No
+Common Cold,Peas,Yes
+Common Cold,Rice,No
+Common Cold,Lentils,Yes
+Common Cold,Beans,No
+Common Cold,Tofu,Yes
+Common Cold,Pasta,No
+Common Cold,Tuna,Yes
+Common Cold,Shrimp,No
+Common Cold,Turkey,Yes
+Common Cold,Beef,No
+Common Cold,Pork,Yes
+Common Cold,Cheese,No
+Common Cold,Honey,Yes
+Common Cold,Applesauce,No
+Common Cold,Whole Wheat Bread,Yes
+Common Cold,Cottage Cheese,No
+Common Cold,Butter,Yes
+Common Cold,Soy Milk,No
+Common Cold,Dark Chocolate,Yes
+Common Cold,Blueberries,No
+Common Cold,Strawberries,Yes
+Common Cold,Oranges,No
+Common Cold,Grapes,Yes
+Common Cold,Pineapple,No
+Common Cold,Peppers,Yes
+Common Cold,Zucchini,No
+Common Cold,Cucumber,Yes
+Common Cold,Celery,No
+Common Cold,Onions,Yes
+Common Cold,Kale,No
+Common Cold,Brussels Sprouts,Yes
+Common Cold,Cauliflower,No
+Common Cold,Squash,Yes
+Common Cold,Sweet Corn,No
+Common Cold,Mushrooms,Yes
+Eczema,Apple,No
+Eczema,Banana,Yes
+Eczema,Mango,No
+Eczema,Burger,Yes
+Eczema,Pizza,No
+Eczema,Biryani,Yes
+Eczema,Spinach,No
+Eczema,Broccoli,Yes
+Eczema,Chicken,No
+Eczema,Salmon,Yes
+Eczema,Eggs,No
+Eczema,Milk,Yes
+Eczema,Almonds,No
+Eczema,Oats,Yes
+Eczema,Sweet Potatoes,No
+Eczema,Quinoa,Yes
+Eczema,Greek Yogurt,No
+Eczema,Tomatoes,Yes
+Eczema,Bell Peppers,No
+Eczema,Carrots,Yes
+Eczema,Avocado,No
+Eczema,Nuts,Yes
+Eczema,Chia Seeds,No
+Eczema,Olive Oil,Yes
+Eczema,Garlic,No
+Eczema,Yogurt,Yes
+Eczema,Peas,No
+Eczema,Rice,Yes
+Eczema,Lentils,No
+Eczema,Beans,Yes
+Eczema,Tofu,No
+Eczema,Pasta,Yes
+Eczema,Tuna,No
+Eczema,Shrimp,Yes
+Eczema,Turkey,No
+Eczema,Beef,Yes
+Eczema,Pork,No
+Eczema,Cheese,Yes
+Eczema,Honey,No
+Eczema,Applesauce,Yes
+Eczema,Whole Wheat Bread,No
+Eczema,Cottage Cheese,Yes
+Eczema,Butter,No
+Eczema,Soy Milk,Yes
+Eczema,Dark Chocolate,No
+Eczema,Blueberries,Yes
+Eczema,Strawberries,No
+Eczema,Oranges,Yes
+Eczema,Grapes,No
+Eczema,Pineapple,Yes
+Eczema,Peppers,No
+Eczema,Zucchini,Yes
+Eczema,Cucumber,No
+Eczema,Celery,Yes
+Eczema,Onions,No
+Eczema,Kale,Yes
+Eczema,Brussels Sprouts,No
+Eczema,Cauliflower,Yes
+Eczema,Squash,No
+Eczema,Sweet Corn,Yes
+Eczema,Mushrooms,No
+Asthma,Apple,Yes
+Asthma,Banana,No
+Asthma,Mango,Yes
+Asthma,Burger,No
+Asthma,Pizza,Yes
+Asthma,Biryani,No
+Asthma,Spinach,Yes
+Asthma,Broccoli,No
+Asthma,Chicken,Yes
+Asthma,Salmon,No
+Asthma,Eggs,Yes
+Asthma,Milk,No
+Asthma,Almonds,Yes
+Asthma,Oats,No
+Asthma,Sweet Potatoes,Yes
+Asthma,Quinoa,No
+Asthma,Greek Yogurt,Yes
+Asthma,Tomatoes,No
+Asthma,Bell Peppers,Yes
+Asthma,Carrots,No
+Asthma,Avocado,Yes
+Asthma,Nuts,No
+Asthma,Chia Seeds,Yes
+Asthma,Olive Oil,No
+Asthma,Garlic,Yes
+Asthma,Yogurt,No
+Asthma,Peas,Yes
+Asthma,Rice,No
+Asthma,Lentils,Yes
+Asthma,Beans,No
+Asthma,Tofu,Yes
+Asthma,Pasta,No
+Asthma,Tuna,Yes
+Asthma,Shrimp,No
+Asthma,Turkey,Yes
+Asthma,Beef,No
+Asthma,Pork,Yes
+Asthma,Cheese,No
+Asthma,Honey,Yes
+Asthma,Applesauce,No
+Asthma,Whole Wheat Bread,Yes
+Asthma,Cottage Cheese,No
+Asthma,Butter,Yes
+Asthma,Soy Milk,No
+Asthma,Dark Chocolate,Yes
+Asthma,Blueberries,No
+Asthma,Strawberries,Yes
+Asthma,Oranges,No
+Asthma,Grapes,Yes
+Asthma,Pineapple,No
+Asthma,Peppers,Yes
+Asthma,Zucchini,No
+Asthma,Cucumber,Yes
+Asthma,Celery,No
+Asthma,Onions,Yes
+Asthma,Kale,No
+Asthma,Brussels Sprouts,Yes
+Asthma,Cauliflower,No
+Asthma,Squash,Yes
+Asthma,Sweet Corn,No
+Asthma,Mushrooms,Yes
+Hyperthyroidism,Apple,No
+Hyperthyroidism,Banana,Yes
+Hyperthyroidism,Mango,No
+Hyperthyroidism,Burger,Yes
+Hyperthyroidism,Pizza,No
+Hyperthyroidism,Biryani,Yes
+Hyperthyroidism,Spinach,No
+Hyperthyroidism,Broccoli,Yes
+Hyperthyroidism,Chicken,No
+Hyperthyroidism,Salmon,Yes
+Hyperthyroidism,Eggs,No
+Hyperthyroidism,Milk,Yes
+Hyperthyroidism,Almonds,No
+Hyperthyroidism,Oats,Yes
+Hyperthyroidism,Sweet Potatoes,No
+Hyperthyroidism,Quinoa,Yes
+Hyperthyroidism,Greek Yogurt,No
+Hyperthyroidism,Tomatoes,Yes
+Hyperthyroidism,Bell Peppers,No
+Hyperthyroidism,Carrots,Yes
+Hyperthyroidism,Avocado,No
+Hyperthyroidism,Nuts,Yes
+Hyperthyroidism,Chia Seeds,No
+Hyperthyroidism,Olive Oil,Yes
+Hyperthyroidism,Garlic,No
+Hyperthyroidism,Yogurt,Yes
+Hyperthyroidism,Peas,No
+Hyperthyroidism,Rice,Yes
+Hyperthyroidism,Lentils,No
+Hyperthyroidism,Beans,Yes
+Hyperthyroidism,Tofu,No
+Hyperthyroidism,Pasta,Yes
+Hyperthyroidism,Tuna,No
+Hyperthyroidism,Shrimp,Yes
+Hyperthyroidism,Turkey,No
+Hyperthyroidism,Beef,Yes
+Hyperthyroidism,Pork,No
+Hyperthyroidism,Cheese,Yes
+Hyperthyroidism,Honey,No
+Hyperthyroidism,Applesauce,Yes
+Hyperthyroidism,Whole Wheat Bread,No
+Hyperthyroidism,Cottage Cheese,Yes
+Hyperthyroidism,Butter,No
+Hyperthyroidism,Soy Milk,Yes
+Hyperthyroidism,Dark Chocolate,No
+Hyperthyroidism,Blueberries,Yes
+Hyperthyroidism,Strawberries,No
+Hyperthyroidism,Oranges,Yes
+Hyperthyroidism,Grapes,No
+Hyperthyroidism,Pineapple,Yes
+Hyperthyroidism,Peppers,No
+Hyperthyroidism,Zucchini,Yes
+Hyperthyroidism,Cucumber,No
+Hyperthyroidism,Celery,Yes
+Hyperthyroidism,Onions,No
+Hyperthyroidism,Kale,Yes
+Hyperthyroidism,Brussels Sprouts,No
+Hyperthyroidism,Cauliflower,Yes
+Hyperthyroidism,Squash,No
+Hyperthyroidism,Sweet Corn,Yes
+Hyperthyroidism,Mushrooms,No
+Allergic Rhinitis,Apple,Yes
+Allergic Rhinitis,Banana,No
+Allergic Rhinitis,Mango,Yes
+Allergic Rhinitis,Burger,No
+Allergic Rhinitis,Pizza,Yes
+Allergic Rhinitis,Biryani,No
+Allergic Rhinitis,Spinach,Yes
+Allergic Rhinitis,Broccoli,No
+Allergic Rhinitis,Chicken,Yes
+Allergic Rhinitis,Salmon,No
+Allergic Rhinitis,Eggs,Yes
+Allergic Rhinitis,Milk,No
+Allergic Rhinitis,Almonds,Yes
+Allergic Rhinitis,Oats,No
+Allergic Rhinitis,Sweet Potatoes,Yes
+Allergic Rhinitis,Quinoa,No
+Allergic Rhinitis,Greek Yogurt,Yes
+Allergic Rhinitis,Tomatoes,No
+Allergic Rhinitis,Bell Peppers,Yes
+Allergic Rhinitis,Carrots,No
+Allergic Rhinitis,Avocado,Yes
+Allergic Rhinitis,Nuts,No
+Allergic Rhinitis,Chia Seeds,Yes
+Allergic Rhinitis,Olive Oil,No
+Allergic Rhinitis,Garlic,Yes
+Allergic Rhinitis,Yogurt,No
+Allergic Rhinitis,Peas,Yes
+Allergic Rhinitis,Rice,No
+Allergic Rhinitis,Lentils,Yes
+Allergic Rhinitis,Beans,No
+Allergic Rhinitis,Tofu,Yes
+Allergic Rhinitis,Pasta,No
+Allergic Rhinitis,Tuna,Yes
+Allergic Rhinitis,Shrimp,No
+Allergic Rhinitis,Turkey,Yes
+Allergic Rhinitis,Beef,No
+Allergic Rhinitis,Pork,Yes
+Allergic Rhinitis,Cheese,No
+Allergic Rhinitis,Honey,Yes
+Allergic Rhinitis,Applesauce,No
+Allergic Rhinitis,Whole Wheat Bread,Yes
+Allergic Rhinitis,Cottage Cheese,No
+Allergic Rhinitis,Butter,Yes
+Allergic Rhinitis,Soy Milk,No
+Allergic Rhinitis,Dark Chocolate,Yes
+Allergic Rhinitis,Blueberries,No
+Allergic Rhinitis,Strawberries,Yes
+Allergic Rhinitis,Oranges,No
+Allergic Rhinitis,Grapes,Yes
+Allergic Rhinitis,Pineapple,No
+Allergic Rhinitis,Peppers,Yes
+Allergic Rhinitis,Zucchini,No
+Allergic Rhinitis,Cucumber,Yes
+Allergic Rhinitis,Celery,No
+Allergic Rhinitis,Onions,Yes
+Allergic Rhinitis,Kale,No
+Allergic Rhinitis,Brussels Sprouts,Yes
+Allergic Rhinitis,Cauliflower,No
+Allergic Rhinitis,Squash,Yes
+Allergic Rhinitis,Sweet Corn,No
+Allergic Rhinitis,Mushrooms,Yes
+Anxiety Disorders,Apple,No
+Anxiety Disorders,Banana,Yes
+Anxiety Disorders,Mango,No
+Anxiety Disorders,Burger,Yes
+Anxiety Disorders,Pizza,No
+Anxiety Disorders,Biryani,Yes
+Anxiety Disorders,Spinach,No
+Anxiety Disorders,Broccoli,Yes
+Anxiety Disorders,Chicken,No
+Anxiety Disorders,Salmon,Yes
+Anxiety Disorders,Eggs,No
+Anxiety Disorders,Milk,Yes
+Anxiety Disorders,Almonds,No
+Anxiety Disorders,Oats,Yes
+Anxiety Disorders,Sweet Potatoes,No
+Anxiety Disorders,Quinoa,Yes
+Anxiety Disorders,Greek Yogurt,No
+Anxiety Disorders,Tomatoes,Yes
+Anxiety Disorders,Bell Peppers,No
+Anxiety Disorders,Carrots,Yes
+Anxiety Disorders,Avocado,No
+Anxiety Disorders,Nuts,Yes
+Anxiety Disorders,Chia Seeds,No
+Anxiety Disorders,Olive Oil,Yes
+Anxiety Disorders,Garlic,No
+Anxiety Disorders,Yogurt,Yes
+Anxiety Disorders,Peas,No
+Anxiety Disorders,Rice,Yes
+Anxiety Disorders,Lentils,No
+Anxiety Disorders,Beans,Yes
+Anxiety Disorders,Tofu,No
+Anxiety Disorders,Pasta,Yes
+Anxiety Disorders,Tuna,No
+Anxiety Disorders,Shrimp,Yes
+Anxiety Disorders,Turkey,No
+Anxiety Disorders,Beef,Yes
+Anxiety Disorders,Pork,No
+Anxiety Disorders,Cheese,Yes
+Anxiety Disorders,Honey,No
+Anxiety Disorders,Applesauce,Yes
+Anxiety Disorders,Whole Wheat Bread,No
+Anxiety Disorders,Cottage Cheese,Yes
+Anxiety Disorders,Butter,No
+Anxiety Disorders,Soy Milk,Yes
+Anxiety Disorders,Dark Chocolate,No
+Anxiety Disorders,Blueberries,Yes
+Anxiety Disorders,Strawberries,No
+Anxiety Disorders,Oranges,Yes
+Anxiety Disorders,Grapes,No
+Anxiety Disorders,Pineapple,Yes
+Anxiety Disorders,Peppers,No
+Anxiety Disorders,Zucchini,Yes
+Anxiety Disorders,Cucumber,No
+Anxiety Disorders,Celery,Yes
+Anxiety Disorders,Onions,No
+Anxiety Disorders,Kale,Yes
+Anxiety Disorders,Brussels Sprouts,No
+Anxiety Disorders,Cauliflower,Yes
+Anxiety Disorders,Squash,No
+Anxiety Disorders,Sweet Corn,Yes
+Anxiety Disorders,Mushrooms,No
+Diabetes,Apple,Yes
+Diabetes,Banana,No
+Diabetes,Mango,Yes
+Diabetes,Burger,No
+Diabetes,Pizza,Yes
+Diabetes,Biryani,No
+Diabetes,Spinach,Yes
+Diabetes,Broccoli,No
+Diabetes,Chicken,Yes
+Diabetes,Salmon,No
+Diabetes,Eggs,Yes
+Diabetes,Milk,No
+Diabetes,Almonds,Yes
+Diabetes,Oats,No
+Diabetes,Sweet Potatoes,Yes
+Diabetes,Quinoa,No
+Diabetes,Greek Yogurt,Yes
+Diabetes,Tomatoes,No
+Diabetes,Bell Peppers,Yes
+Diabetes,Carrots,No
+Diabetes,Avocado,Yes
+Diabetes,Nuts,No
+Diabetes,Chia Seeds,Yes
+Diabetes,Olive Oil,No
+Diabetes,Garlic,Yes
+Diabetes,Yogurt,No
+Diabetes,Peas,Yes
+Diabetes,Rice,No
+Diabetes,Lentils,Yes
+Diabetes,Beans,No
+Diabetes,Tofu,Yes
+Diabetes,Pasta,No
+Diabetes,Tuna,Yes
+Diabetes,Shrimp,No
+Diabetes,Turkey,Yes
+Diabetes,Beef,No
+Diabetes,Pork,Yes
+Diabetes,Cheese,No
+Diabetes,Honey,Yes
+Diabetes,Applesauce,No
+Diabetes,Whole Wheat Bread,Yes
+Diabetes,Cottage Cheese,No
+Diabetes,Butter,Yes
+Diabetes,Soy Milk,No
+Diabetes,Dark Chocolate,Yes
+Diabetes,Blueberries,No
+Diabetes,Strawberries,Yes
+Diabetes,Oranges,No
+Diabetes,Grapes,Yes
+Diabetes,Pineapple,No
+Diabetes,Peppers,Yes
+Diabetes,Zucchini,No
+Diabetes,Cucumber,Yes
+Diabetes,Celery,No
+Diabetes,Onions,Yes
+Diabetes,Kale,No
+Diabetes,Brussels Sprouts,Yes
+Diabetes,Cauliflower,No
+Diabetes,Squash,Yes
+Diabetes,Sweet Corn,No
+Diabetes,Mushrooms,Yes
+Gastroenteritis,Apple,No
+Gastroenteritis,Banana,Yes
+Gastroenteritis,Mango,No
+Gastroenteritis,Burger,Yes
+Gastroenteritis,Pizza,No
+Gastroenteritis,Biryani,Yes
+Gastroenteritis,Spinach,No
+Gastroenteritis,Broccoli,Yes
+Gastroenteritis,Chicken,No
+Gastroenteritis,Salmon,Yes
+Gastroenteritis,Eggs,No
+Gastroenteritis,Milk,Yes
+Gastroenteritis,Almonds,No
+Gastroenteritis,Oats,Yes
+Gastroenteritis,Sweet Potatoes,No
+Gastroenteritis,Quinoa,Yes
+Gastroenteritis,Greek Yogurt,No
+Gastroenteritis,Tomatoes,Yes
+Gastroenteritis,Bell Peppers,No
+Gastroenteritis,Carrots,Yes
+Gastroenteritis,Avocado,No
+Gastroenteritis,Nuts,Yes
+Gastroenteritis,Chia Seeds,No
+Gastroenteritis,Olive Oil,Yes
+Gastroenteritis,Garlic,No
+Gastroenteritis,Yogurt,Yes
+Gastroenteritis,Peas,No
+Gastroenteritis,Rice,Yes
+Gastroenteritis,Lentils,No
+Gastroenteritis,Beans,Yes
+Gastroenteritis,Tofu,No
+Gastroenteritis,Pasta,Yes
+Gastroenteritis,Tuna,No
+Gastroenteritis,Shrimp,Yes
+Gastroenteritis,Turkey,No
+Gastroenteritis,Beef,Yes
+Gastroenteritis,Pork,No
+Gastroenteritis,Cheese,Yes
+Gastroenteritis,Honey,No
+Gastroenteritis,Applesauce,Yes
+Gastroenteritis,Whole Wheat Bread,No
+Gastroenteritis,Cottage Cheese,Yes
+Gastroenteritis,Butter,No
+Gastroenteritis,Soy Milk,Yes
+Gastroenteritis,Dark Chocolate,No
+Gastroenteritis,Blueberries,Yes
+Gastroenteritis,Strawberries,No
+Gastroenteritis,Oranges,Yes
+Gastroenteritis,Grapes,No
+Gastroenteritis,Pineapple,Yes
+Gastroenteritis,Peppers,No
+Gastroenteritis,Zucchini,Yes
+Gastroenteritis,Cucumber,No
+Gastroenteritis,Celery,Yes
+Gastroenteritis,Onions,No
+Gastroenteritis,Kale,Yes
+Gastroenteritis,Brussels Sprouts,No
+Gastroenteritis,Cauliflower,Yes
+Gastroenteritis,Squash,No
+Gastroenteritis,Sweet Corn,Yes
+Gastroenteritis,Mushrooms,No
+Pancreatitis,Apple,Yes
+Pancreatitis,Banana,No
+Pancreatitis,Mango,Yes
+Pancreatitis,Burger,No
+Pancreatitis,Pizza,Yes
+Pancreatitis,Biryani,No
+Pancreatitis,Spinach,Yes
+Pancreatitis,Broccoli,No
+Pancreatitis,Chicken,Yes
+Pancreatitis,Salmon,No
+Pancreatitis,Eggs,Yes
+Pancreatitis,Milk,No
+Pancreatitis,Almonds,Yes
+Pancreatitis,Oats,No
+Pancreatitis,Sweet Potatoes,Yes
+Pancreatitis,Quinoa,No
+Pancreatitis,Greek Yogurt,Yes
+Pancreatitis,Tomatoes,No
+Pancreatitis,Bell Peppers,Yes
+Pancreatitis,Carrots,No
+Pancreatitis,Avocado,Yes
+Pancreatitis,Nuts,No
+Pancreatitis,Chia Seeds,Yes
+Pancreatitis,Olive Oil,No
+Pancreatitis,Garlic,Yes
+Pancreatitis,Yogurt,No
+Pancreatitis,Peas,Yes
+Pancreatitis,Rice,No
+Pancreatitis,Lentils,Yes
+Pancreatitis,Beans,No
+Pancreatitis,Tofu,Yes
+Pancreatitis,Pasta,No
+Pancreatitis,Tuna,Yes
+Pancreatitis,Shrimp,No
+Pancreatitis,Turkey,Yes
+Pancreatitis,Beef,No
+Pancreatitis,Pork,Yes
+Pancreatitis,Cheese,No
+Pancreatitis,Honey,Yes
+Pancreatitis,Applesauce,No
+Pancreatitis,Whole Wheat Bread,Yes
+Pancreatitis,Cottage Cheese,No
+Pancreatitis,Butter,Yes
+Pancreatitis,Soy Milk,No
+Pancreatitis,Dark Chocolate,Yes
+Pancreatitis,Blueberries,No
+Pancreatitis,Strawberries,Yes
+Pancreatitis,Oranges,No
+Pancreatitis,Grapes,Yes
+Pancreatitis,Pineapple,No
+Pancreatitis,Peppers,Yes
+Pancreatitis,Zucchini,No
+Pancreatitis,Cucumber,Yes
+Pancreatitis,Celery,No
+Pancreatitis,Onions,Yes
+Pancreatitis,Kale,No
+Pancreatitis,Brussels Sprouts,Yes
+Pancreatitis,Cauliflower,No
+Pancreatitis,Squash,Yes
+Pancreatitis,Sweet Corn,No
+Pancreatitis,Mushrooms,Yes
+Rheumatoid Arthritis,Apple,No
+Rheumatoid Arthritis,Banana,Yes
+Rheumatoid Arthritis,Mango,No
+Rheumatoid Arthritis,Burger,Yes
+Rheumatoid Arthritis,Pizza,No
+Rheumatoid Arthritis,Biryani,Yes
+Rheumatoid Arthritis,Spinach,No
+Rheumatoid Arthritis,Broccoli,Yes
+Rheumatoid Arthritis,Chicken,No
+Rheumatoid Arthritis,Salmon,Yes
+Rheumatoid Arthritis,Eggs,No
+Rheumatoid Arthritis,Milk,Yes
+Rheumatoid Arthritis,Almonds,No
+Rheumatoid Arthritis,Oats,Yes
+Rheumatoid Arthritis,Sweet Potatoes,No
+Rheumatoid Arthritis,Quinoa,Yes
+Rheumatoid Arthritis,Greek Yogurt,No
+Rheumatoid Arthritis,Tomatoes,Yes
+Rheumatoid Arthritis,Bell Peppers,No
+Rheumatoid Arthritis,Carrots,Yes
+Rheumatoid Arthritis,Avocado,No
+Rheumatoid Arthritis,Nuts,Yes
+Rheumatoid Arthritis,Chia Seeds,No
+Rheumatoid Arthritis,Olive Oil,Yes
+Rheumatoid Arthritis,Garlic,No
+Rheumatoid Arthritis,Yogurt,Yes
+Rheumatoid Arthritis,Peas,No
+Rheumatoid Arthritis,Rice,Yes
+Rheumatoid Arthritis,Lentils,No
+Rheumatoid Arthritis,Beans,Yes
+Rheumatoid Arthritis,Tofu,No
+Rheumatoid Arthritis,Pasta,Yes
+Rheumatoid Arthritis,Tuna,No
+Rheumatoid Arthritis,Shrimp,Yes
+Rheumatoid Arthritis,Turkey,No
+Rheumatoid Arthritis,Beef,Yes
+Rheumatoid Arthritis,Pork,No
+Rheumatoid Arthritis,Cheese,Yes
+Rheumatoid Arthritis,Honey,No
+Rheumatoid Arthritis,Applesauce,Yes
+Rheumatoid Arthritis,Whole Wheat Bread,No
+Rheumatoid Arthritis,Cottage Cheese,Yes
+Rheumatoid Arthritis,Butter,No
+Rheumatoid Arthritis,Soy Milk,Yes
+Rheumatoid Arthritis,Dark Chocolate,No
+Rheumatoid Arthritis,Blueberries,Yes
+Rheumatoid Arthritis,Strawberries,No
+Rheumatoid Arthritis,Oranges,Yes
+Rheumatoid Arthritis,Grapes,No
+Rheumatoid Arthritis,Pineapple,Yes
+Rheumatoid Arthritis,Peppers,No
+Rheumatoid Arthritis,Zucchini,Yes
+Rheumatoid Arthritis,Cucumber,No
+Rheumatoid Arthritis,Celery,Yes
+Rheumatoid Arthritis,Onions,No
+Rheumatoid Arthritis,Kale,Yes
+Rheumatoid Arthritis,Brussels Sprouts,No
+Rheumatoid Arthritis,Cauliflower,Yes
+Rheumatoid Arthritis,Squash,No
+Rheumatoid Arthritis,Sweet Corn,Yes
+Rheumatoid Arthritis,Mushrooms,No
+Depression,Apple,Yes
+Depression,Banana,No
+Depression,Mango,Yes
+Depression,Burger,No
+Depression,Pizza,Yes
+Depression,Biryani,No
+Depression,Spinach,Yes
+Depression,Broccoli,No
+Depression,Chicken,Yes
+Depression,Salmon,No
+Depression,Eggs,Yes
+Depression,Milk,No
+Depression,Almonds,Yes
+Depression,Oats,No
+Depression,Sweet Potatoes,Yes
+Depression,Quinoa,No
+Depression,Greek Yogurt,Yes
+Depression,Tomatoes,No
+Depression,Bell Peppers,Yes
+Depression,Carrots,No
+Depression,Avocado,Yes
+Depression,Nuts,No
+Depression,Chia Seeds,Yes
+Depression,Olive Oil,No
+Depression,Garlic,Yes
+Depression,Yogurt,No
+Depression,Peas,Yes
+Depression,Rice,No
+Depression,Lentils,Yes
+Depression,Beans,No
+Depression,Tofu,Yes
+Depression,Pasta,No
+Depression,Tuna,Yes
+Depression,Shrimp,No
+Depression,Turkey,Yes
+Depression,Beef,No
+Depression,Pork,Yes
+Depression,Cheese,No
+Depression,Honey,Yes
+Depression,Applesauce,No
+Depression,Whole Wheat Bread,Yes
+Depression,Cottage Cheese,No
+Depression,Butter,Yes
+Depression,Soy Milk,No
+Depression,Dark Chocolate,Yes
+Depression,Blueberries,No
+Depression,Strawberries,Yes
+Depression,Oranges,No
+Depression,Grapes,Yes
+Depression,Pineapple,No
+Depression,Peppers,Yes
+Depression,Zucchini,No
+Depression,Cucumber,Yes
+Depression,Celery,No
+Depression,Onions,Yes
+Depression,Kale,No
+Depression,Brussels Sprouts,Yes
+Depression,Cauliflower,No
+Depression,Squash,Yes
+Depression,Sweet Corn,No
+Depression,Mushrooms,Yes
+Liver Cancer,Apple,No
+Liver Cancer,Banana,Yes
+Liver Cancer,Mango,No
+Liver Cancer,Burger,Yes
+Liver Cancer,Pizza,No
+Liver Cancer,Biryani,Yes
+Liver Cancer,Spinach,No
+Liver Cancer,Broccoli,Yes
+Liver Cancer,Chicken,No
+Liver Cancer,Salmon,Yes
+Liver Cancer,Eggs,No
+Liver Cancer,Milk,Yes
+Liver Cancer,Almonds,No
+Liver Cancer,Oats,Yes
+Liver Cancer,Sweet Potatoes,No
+Liver Cancer,Quinoa,Yes
+Liver Cancer,Greek Yogurt,No
+Liver Cancer,Tomatoes,Yes
+Liver Cancer,Bell Peppers,No
+Liver Cancer,Carrots,Yes
+Liver Cancer,Avocado,No
+Liver Cancer,Nuts,Yes
+Liver Cancer,Chia Seeds,No
+Liver Cancer,Olive Oil,Yes
+Liver Cancer,Garlic,No
+Liver Cancer,Yogurt,Yes
+Liver Cancer,Peas,No
+Liver Cancer,Rice,Yes
+Liver Cancer,Lentils,No
+Liver Cancer,Beans,Yes
+Liver Cancer,Tofu,No
+Liver Cancer,Pasta,Yes
+Liver Cancer,Tuna,No
+Liver Cancer,Shrimp,Yes
+Liver Cancer,Turkey,No
+Liver Cancer,Beef,Yes
+Liver Cancer,Pork,No
+Liver Cancer,Cheese,Yes
+Liver Cancer,Honey,No
+Liver Cancer,Applesauce,Yes
+Liver Cancer,Whole Wheat Bread,No
+Liver Cancer,Cottage Cheese,Yes
+Liver Cancer,Butter,No
+Liver Cancer,Soy Milk,Yes
+Liver Cancer,Dark Chocolate,No
+Liver Cancer,Blueberries,Yes
+Liver Cancer,Strawberries,No
+Liver Cancer,Oranges,Yes
+Liver Cancer,Grapes,No
+Liver Cancer,Pineapple,Yes
+Liver Cancer,Peppers,No
+Liver Cancer,Zucchini,Yes
+Liver Cancer,Cucumber,No
+Liver Cancer,Celery,Yes
+Liver Cancer,Onions,No
+Liver Cancer,Kale,Yes
+Liver Cancer,Brussels Sprouts,No
+Liver Cancer,Cauliflower,Yes
+Liver Cancer,Squash,No
+Liver Cancer,Sweet Corn,Yes
+Liver Cancer,Mushrooms,No
+Stroke,Apple,Yes
+Stroke,Banana,No
+Stroke,Mango,Yes
+Stroke,Burger,No
+Stroke,Pizza,Yes
+Stroke,Biryani,No
+Stroke,Spinach,Yes
+Stroke,Broccoli,No
+Stroke,Chicken,Yes
+Stroke,Salmon,No
+Stroke,Eggs,Yes
+Stroke,Milk,No
+Stroke,Almonds,Yes
+Stroke,Oats,No
+Stroke,Sweet Potatoes,Yes
+Stroke,Quinoa,No
+Stroke,Greek Yogurt,Yes
+Stroke,Tomatoes,No
+Stroke,Bell Peppers,Yes
+Stroke,Carrots,No
+Stroke,Avocado,Yes
+Stroke,Nuts,No
+Stroke,Chia Seeds,Yes
+Stroke,Olive Oil,No
+Stroke,Garlic,Yes
+Stroke,Yogurt,No
+Stroke,Peas,Yes
+Stroke,Rice,No
+Stroke,Lentils,Yes
+Stroke,Beans,No
+Stroke,Tofu,Yes
+Stroke,Pasta,No
+Stroke,Tuna,Yes
+Stroke,Shrimp,No
+Stroke,Turkey,Yes
+Stroke,Beef,No
+Stroke,Pork,Yes
+Stroke,Cheese,No
+Stroke,Honey,Yes
+Stroke,Applesauce,No
+Stroke,Whole Wheat Bread,Yes
+Stroke,Cottage Cheese,No
+Stroke,Butter,Yes
+Stroke,Soy Milk,No
+Stroke,Dark Chocolate,Yes
+Stroke,Blueberries,No
+Stroke,Strawberries,Yes
+Stroke,Oranges,No
+Stroke,Grapes,Yes
+Stroke,Pineapple,No
+Stroke,Peppers,Yes
+Stroke,Zucchini,No
+Stroke,Cucumber,Yes
+Stroke,Celery,No
+Stroke,Onions,Yes
+Stroke,Kale,No
+Stroke,Brussels Sprouts,Yes
+Stroke,Cauliflower,No
+Stroke,Squash,Yes
+Stroke,Sweet Corn,No
+Stroke,Mushrooms,Yes
+Urinary Tract Infection,Apple,No
+Urinary Tract Infection,Banana,Yes
+Urinary Tract Infection,Mango,No
+Urinary Tract Infection,Burger,Yes
+Urinary Tract Infection,Pizza,No
+Urinary Tract Infection,Biryani,Yes
+Urinary Tract Infection,Spinach,No
+Urinary Tract Infection,Broccoli,Yes
+Urinary Tract Infection,Chicken,No
+Urinary Tract Infection,Salmon,Yes
+Urinary Tract Infection,Eggs,No
+Urinary Tract Infection,Milk,Yes
+Urinary Tract Infection,Almonds,No
+Urinary Tract Infection,Oats,Yes
+Urinary Tract Infection,Sweet Potatoes,No
+Urinary Tract Infection,Quinoa,Yes
+Urinary Tract Infection,Greek Yogurt,No
+Urinary Tract Infection,Tomatoes,Yes
+Urinary Tract Infection,Bell Peppers,No
+Urinary Tract Infection,Carrots,Yes
+Urinary Tract Infection,Avocado,No
+Urinary Tract Infection,Nuts,Yes
+Urinary Tract Infection,Chia Seeds,No
+Urinary Tract Infection,Olive Oil,Yes
+Urinary Tract Infection,Garlic,No
+Urinary Tract Infection,Yogurt,Yes
+Urinary Tract Infection,Peas,No
+Urinary Tract Infection,Rice,Yes
+Urinary Tract Infection,Lentils,No
+Urinary Tract Infection,Beans,Yes
+Urinary Tract Infection,Tofu,No
+Urinary Tract Infection,Pasta,Yes
+Urinary Tract Infection,Tuna,No
+Urinary Tract Infection,Shrimp,Yes
+Urinary Tract Infection,Turkey,No
+Urinary Tract Infection,Beef,Yes
+Urinary Tract Infection,Pork,No
+Urinary Tract Infection,Cheese,Yes
+Urinary Tract Infection,Honey,No
+Urinary Tract Infection,Applesauce,Yes
+Urinary Tract Infection,Whole Wheat Bread,No
+Urinary Tract Infection,Cottage Cheese,Yes
+Urinary Tract Infection,Butter,No
+Urinary Tract Infection,Soy Milk,Yes
+Urinary Tract Infection,Dark Chocolate,No
+Urinary Tract Infection,Blueberries,Yes
+Urinary Tract Infection,Strawberries,No
+Urinary Tract Infection,Oranges,Yes
+Urinary Tract Infection,Grapes,No
+Urinary Tract Infection,Pineapple,Yes
+Urinary Tract Infection,Peppers,No
+Urinary Tract Infection,Zucchini,Yes
+Urinary Tract Infection,Cucumber,No
+Urinary Tract Infection,Celery,Yes
+Urinary Tract Infection,Onions,No
+Urinary Tract Infection,Kale,Yes
+Urinary Tract Infection,Brussels Sprouts,No
+Urinary Tract Infection,Cauliflower,Yes
+Urinary Tract Infection,Squash,No
+Urinary Tract Infection,Sweet Corn,Yes
+Urinary Tract Infection,Mushrooms,No
+Dengue Fever,Apple,Yes
+Dengue Fever,Banana,No
+Dengue Fever,Mango,Yes
+Dengue Fever,Burger,No
+Dengue Fever,Pizza,Yes
+Dengue Fever,Biryani,No
+Dengue Fever,Spinach,Yes
+Dengue Fever,Broccoli,No
+Dengue Fever,Chicken,Yes
+Dengue Fever,Salmon,No
+Dengue Fever,Eggs,Yes
+Dengue Fever,Milk,No
+Dengue Fever,Almonds,Yes
+Dengue Fever,Oats,No
+Dengue Fever,Sweet Potatoes,Yes
+Dengue Fever,Quinoa,No
+Dengue Fever,Greek Yogurt,Yes
+Dengue Fever,Tomatoes,No
+Dengue Fever,Bell Peppers,Yes
+Dengue Fever,Carrots,No
+Dengue Fever,Avocado,Yes
+Dengue Fever,Nuts,No
+Dengue Fever,Chia Seeds,Yes
+Dengue Fever,Olive Oil,No
+Dengue Fever,Garlic,Yes
+Dengue Fever,Yogurt,No
+Dengue Fever,Peas,Yes
+Dengue Fever,Rice,No
+Dengue Fever,Lentils,Yes
+Dengue Fever,Beans,No
+Dengue Fever,Tofu,Yes
+Dengue Fever,Pasta,No
+Dengue Fever,Tuna,Yes
+Dengue Fever,Shrimp,No
+Dengue Fever,Turkey,Yes
+Dengue Fever,Beef,No
+Dengue Fever,Pork,Yes
+Dengue Fever,Cheese,No
+Dengue Fever,Honey,Yes
+Dengue Fever,Applesauce,No
+Dengue Fever,Whole Wheat Bread,Yes
+Dengue Fever,Cottage Cheese,No
+Dengue Fever,Butter,Yes
+Dengue Fever,Soy Milk,No
+Dengue Fever,Dark Chocolate,Yes
+Dengue Fever,Blueberries,No
+Dengue Fever,Strawberries,Yes
+Dengue Fever,Oranges,No
+Dengue Fever,Grapes,Yes
+Dengue Fever,Pineapple,No
+Dengue Fever,Peppers,Yes
+Dengue Fever,Zucchini,No
+Dengue Fever,Cucumber,Yes
+Dengue Fever,Celery,No
+Dengue Fever,Onions,Yes
+Dengue Fever,Kale,No
+Dengue Fever,Brussels Sprouts,Yes
+Dengue Fever,Cauliflower,No
+Dengue Fever,Squash,Yes
+Dengue Fever,Sweet Corn,No
+Dengue Fever,Mushrooms,Yes
+Hepatitis,Apple,No
+Hepatitis,Banana,Yes
+Hepatitis,Mango,No
+Hepatitis,Burger,Yes
+Hepatitis,Pizza,No
+Hepatitis,Biryani,Yes
+Hepatitis,Spinach,No
+Hepatitis,Broccoli,Yes
+Hepatitis,Chicken,No
+Hepatitis,Salmon,Yes
+Hepatitis,Eggs,No
+Hepatitis,Milk,Yes
+Hepatitis,Almonds,No
+Hepatitis,Oats,Yes
+Hepatitis,Sweet Potatoes,No
+Hepatitis,Quinoa,Yes
+Hepatitis,Greek Yogurt,No
+Hepatitis,Tomatoes,Yes
+Hepatitis,Bell Peppers,No
+Hepatitis,Carrots,Yes
+Hepatitis,Avocado,No
+Hepatitis,Nuts,Yes
+Hepatitis,Chia Seeds,No
+Hepatitis,Olive Oil,Yes
+Hepatitis,Garlic,No
+Hepatitis,Yogurt,Yes
+Hepatitis,Peas,No
+Hepatitis,Rice,Yes
+Hepatitis,Lentils,No
+Hepatitis,Beans,Yes
+Hepatitis,Tofu,No
+Hepatitis,Pasta,Yes
+Hepatitis,Tuna,No
+Hepatitis,Shrimp,Yes
+Hepatitis,Turkey,No
+Hepatitis,Beef,Yes
+Hepatitis,Pork,No
+Hepatitis,Cheese,Yes
+Hepatitis,Honey,No
+Hepatitis,Applesauce,Yes
+Hepatitis,Whole Wheat Bread,No
+Hepatitis,Cottage Cheese,Yes
+Hepatitis,Butter,No
+Hepatitis,Soy Milk,Yes
+Hepatitis,Dark Chocolate,No
+Hepatitis,Blueberries,Yes
+Hepatitis,Strawberries,No
+Hepatitis,Oranges,Yes
+Hepatitis,Grapes,No
+Hepatitis,Pineapple,Yes
+Hepatitis,Peppers,No
+Hepatitis,Zucchini,Yes
+Hepatitis,Cucumber,No
+Hepatitis,Celery,Yes
+Hepatitis,Onions,No
+Hepatitis,Kale,Yes
+Hepatitis,Brussels Sprouts,No
+Hepatitis,Cauliflower,Yes
+Hepatitis,Squash,No
+Hepatitis,Sweet Corn,Yes
+Hepatitis,Mushrooms,No
+Kidney Cancer,Apple,Yes
+Kidney Cancer,Banana,No
+Kidney Cancer,Mango,Yes
+Kidney Cancer,Burger,No
+Kidney Cancer,Pizza,Yes
+Kidney Cancer,Biryani,No
+Kidney Cancer,Spinach,Yes
+Kidney Cancer,Broccoli,No
+Kidney Cancer,Chicken,Yes
+Kidney Cancer,Salmon,No
+Kidney Cancer,Eggs,Yes
+Kidney Cancer,Milk,No
+Kidney Cancer,Almonds,Yes
+Kidney Cancer,Oats,No
+Kidney Cancer,Sweet Potatoes,Yes
+Kidney Cancer,Quinoa,No
+Kidney Cancer,Greek Yogurt,Yes
+Kidney Cancer,Tomatoes,No
+Kidney Cancer,Bell Peppers,Yes
+Kidney Cancer,Carrots,No
+Kidney Cancer,Avocado,Yes
+Kidney Cancer,Nuts,No
+Kidney Cancer,Chia Seeds,Yes
+Kidney Cancer,Olive Oil,No
+Kidney Cancer,Garlic,Yes
+Kidney Cancer,Yogurt,No
+Kidney Cancer,Peas,Yes
+Kidney Cancer,Rice,No
+Kidney Cancer,Lentils,Yes
+Kidney Cancer,Beans,No
+Kidney Cancer,Tofu,Yes
+Kidney Cancer,Pasta,No
+Kidney Cancer,Tuna,Yes
+Kidney Cancer,Shrimp,No
+Kidney Cancer,Turkey,Yes
+Kidney Cancer,Beef,No
+Kidney Cancer,Pork,Yes
+Kidney Cancer,Cheese,No
+Kidney Cancer,Honey,Yes
+Kidney Cancer,Applesauce,No
+Kidney Cancer,Whole Wheat Bread,Yes
+Kidney Cancer,Cottage Cheese,No
+Kidney Cancer,Butter,Yes
+Kidney Cancer,Soy Milk,No
+Kidney Cancer,Dark Chocolate,Yes
+Kidney Cancer,Blueberries,No
+Kidney Cancer,Strawberries,Yes
+Kidney Cancer,Oranges,No
+Kidney Cancer,Grapes,Yes
+Kidney Cancer,Pineapple,No
+Kidney Cancer,Peppers,Yes
+Kidney Cancer,Zucchini,No
+Kidney Cancer,Cucumber,Yes
+Kidney Cancer,Celery,No
+Kidney Cancer,Onions,Yes
+Kidney Cancer,Kale,No
+Kidney Cancer,Brussels Sprouts,Yes
+Kidney Cancer,Cauliflower,No
+Kidney Cancer,Squash,Yes
+Kidney Cancer,Sweet Corn,No
+Kidney Cancer,Mushrooms,Yes
+Migraine,Apple,No
+Migraine,Banana,Yes
+Migraine,Mango,No
+Migraine,Burger,Yes
+Migraine,Pizza,No
+Migraine,Biryani,Yes
+Migraine,Spinach,No
+Migraine,Broccoli,Yes
+Migraine,Chicken,No
+Migraine,Salmon,Yes
+Migraine,Eggs,No
+Migraine,Milk,Yes
+Migraine,Almonds,No
+Migraine,Oats,Yes
+Migraine,Sweet Potatoes,No
+Migraine,Quinoa,Yes
+Migraine,Greek Yogurt,No
+Migraine,Tomatoes,Yes
+Migraine,Bell Peppers,No
+Migraine,Carrots,Yes
+Migraine,Avocado,No
+Migraine,Nuts,Yes
+Migraine,Chia Seeds,No
+Migraine,Olive Oil,Yes
+Migraine,Garlic,No
+Migraine,Yogurt,Yes
+Migraine,Peas,No
+Migraine,Rice,Yes
+Migraine,Lentils,No
+Migraine,Beans,Yes
+Migraine,Tofu,No
+Migraine,Pasta,Yes
+Migraine,Tuna,No
+Migraine,Shrimp,Yes
+Migraine,Turkey,No
+Migraine,Beef,Yes
+Migraine,Pork,No
+Migraine,Cheese,Yes
+Migraine,Honey,No
+Migraine,Applesauce,Yes
+Migraine,Whole Wheat Bread,No
+Migraine,Cottage Cheese,Yes
+Migraine,Butter,No
+Migraine,Soy Milk,Yes
+Migraine,Dark Chocolate,No
+Migraine,Blueberries,Yes
+Migraine,Strawberries,No
+Migraine,Oranges,Yes
+Migraine,Grapes,No
+Migraine,Pineapple,Yes
+Migraine,Peppers,No
+Migraine,Zucchini,Yes
+Migraine,Cucumber,No
+Migraine,Celery,Yes
+Migraine,Onions,No
+Migraine,Kale,Yes
+Migraine,Brussels Sprouts,No
+Migraine,Cauliflower,Yes
+Migraine,Squash,No
+Migraine,Sweet Corn,Yes
+Migraine,Mushrooms,No
+Muscular Dystrophy,Apple,Yes
+Muscular Dystrophy,Banana,No
+Muscular Dystrophy,Mango,Yes
+Muscular Dystrophy,Burger,No
+Muscular Dystrophy,Pizza,Yes
+Muscular Dystrophy,Biryani,No
+Muscular Dystrophy,Spinach,Yes
+Muscular Dystrophy,Broccoli,No
+Muscular Dystrophy,Chicken,Yes
+Muscular Dystrophy,Salmon,No
+Muscular Dystrophy,Eggs,Yes
+Muscular Dystrophy,Milk,No
+Muscular Dystrophy,Almonds,Yes
+Muscular Dystrophy,Oats,No
+Muscular Dystrophy,Sweet Potatoes,Yes
+Muscular Dystrophy,Quinoa,No
+Muscular Dystrophy,Greek Yogurt,Yes
+Muscular Dystrophy,Tomatoes,No
+Muscular Dystrophy,Bell Peppers,Yes
+Muscular Dystrophy,Carrots,No
+Muscular Dystrophy,Avocado,Yes
+Muscular Dystrophy,Nuts,No
+Muscular Dystrophy,Chia Seeds,Yes
+Muscular Dystrophy,Olive Oil,No
+Muscular Dystrophy,Garlic,Yes
+Muscular Dystrophy,Yogurt,No
+Muscular Dystrophy,Peas,Yes
+Muscular Dystrophy,Rice,No
+Muscular Dystrophy,Lentils,Yes
+Muscular Dystrophy,Beans,No
+Muscular Dystrophy,Tofu,Yes
+Muscular Dystrophy,Pasta,No
+Muscular Dystrophy,Tuna,Yes
+Muscular Dystrophy,Shrimp,No
+Muscular Dystrophy,Turkey,Yes
+Muscular Dystrophy,Beef,No
+Muscular Dystrophy,Pork,Yes
+Muscular Dystrophy,Cheese,No
+Muscular Dystrophy,Honey,Yes
+Muscular Dystrophy,Applesauce,No
+Muscular Dystrophy,Whole Wheat Bread,Yes
+Muscular Dystrophy,Cottage Cheese,No
+Muscular Dystrophy,Butter,Yes
+Muscular Dystrophy,Soy Milk,No
+Muscular Dystrophy,Dark Chocolate,Yes
+Muscular Dystrophy,Blueberries,No
+Muscular Dystrophy,Strawberries,Yes
+Muscular Dystrophy,Oranges,No
+Muscular Dystrophy,Grapes,Yes
+Muscular Dystrophy,Pineapple,No
+Muscular Dystrophy,Peppers,Yes
+Muscular Dystrophy,Zucchini,No
+Muscular Dystrophy,Cucumber,Yes
+Muscular Dystrophy,Celery,No
+Muscular Dystrophy,Onions,Yes
+Muscular Dystrophy,Kale,No
+Muscular Dystrophy,Brussels Sprouts,Yes
+Muscular Dystrophy,Cauliflower,No
+Muscular Dystrophy,Squash,Yes
+Muscular Dystrophy,Sweet Corn,No
+Muscular Dystrophy,Mushrooms,Yes
+Sinusitis,Apple,No
+Sinusitis,Banana,Yes
+Sinusitis,Mango,No
+Sinusitis,Burger,Yes
+Sinusitis,Pizza,No
+Sinusitis,Biryani,Yes
+Sinusitis,Spinach,No
+Sinusitis,Broccoli,Yes
+Sinusitis,Chicken,No
+Sinusitis,Salmon,Yes
+Sinusitis,Eggs,No
+Sinusitis,Milk,Yes
+Sinusitis,Almonds,No
+Sinusitis,Oats,Yes
+Sinusitis,Sweet Potatoes,No
+Sinusitis,Quinoa,Yes
+Sinusitis,Greek Yogurt,No
+Sinusitis,Tomatoes,Yes
+Sinusitis,Bell Peppers,No
+Sinusitis,Carrots,Yes
+Sinusitis,Avocado,No
+Sinusitis,Nuts,Yes
+Sinusitis,Chia Seeds,No
+Sinusitis,Olive Oil,Yes
+Sinusitis,Garlic,No
+Sinusitis,Yogurt,Yes
+Sinusitis,Peas,No
+Sinusitis,Rice,Yes
+Sinusitis,Lentils,No
+Sinusitis,Beans,Yes
+Sinusitis,Tofu,No
+Sinusitis,Pasta,Yes
+Sinusitis,Tuna,No
+Sinusitis,Shrimp,Yes
+Sinusitis,Turkey,No
+Sinusitis,Beef,Yes
+Sinusitis,Pork,No
+Sinusitis,Cheese,Yes
+Sinusitis,Honey,No
+Sinusitis,Applesauce,Yes
+Sinusitis,Whole Wheat Bread,No
+Sinusitis,Cottage Cheese,Yes
+Sinusitis,Butter,No
+Sinusitis,Soy Milk,Yes
+Sinusitis,Dark Chocolate,No
+Sinusitis,Blueberries,Yes
+Sinusitis,Strawberries,No
+Sinusitis,Oranges,Yes
+Sinusitis,Grapes,No
+Sinusitis,Pineapple,Yes
+Sinusitis,Peppers,No
+Sinusitis,Zucchini,Yes
+Sinusitis,Cucumber,No
+Sinusitis,Celery,Yes
+Sinusitis,Onions,No
+Sinusitis,Kale,Yes
+Sinusitis,Brussels Sprouts,No
+Sinusitis,Cauliflower,Yes
+Sinusitis,Squash,No
+Sinusitis,Sweet Corn,Yes
+Sinusitis,Mushrooms,No
+Ulcerative Colitis,Apple,Yes
+Ulcerative Colitis,Banana,No
+Ulcerative Colitis,Mango,Yes
+Ulcerative Colitis,Burger,No
+Ulcerative Colitis,Pizza,Yes
+Ulcerative Colitis,Biryani,No
+Ulcerative Colitis,Spinach,Yes
+Ulcerative Colitis,Broccoli,No
+Ulcerative Colitis,Chicken,Yes
+Ulcerative Colitis,Salmon,No
+Ulcerative Colitis,Eggs,Yes
+Ulcerative Colitis,Milk,No
+Ulcerative Colitis,Almonds,Yes
+Ulcerative Colitis,Oats,No
+Ulcerative Colitis,Sweet Potatoes,Yes
+Ulcerative Colitis,Quinoa,No
+Ulcerative Colitis,Greek Yogurt,Yes
+Ulcerative Colitis,Tomatoes,No
+Ulcerative Colitis,Bell Peppers,Yes
+Ulcerative Colitis,Carrots,No
+Ulcerative Colitis,Avocado,Yes
+Ulcerative Colitis,Nuts,No
+Ulcerative Colitis,Chia Seeds,Yes
+Ulcerative Colitis,Olive Oil,No
+Ulcerative Colitis,Garlic,Yes
+Ulcerative Colitis,Yogurt,No
+Ulcerative Colitis,Peas,Yes
+Ulcerative Colitis,Rice,No
+Ulcerative Colitis,Lentils,Yes
+Ulcerative Colitis,Beans,No
+Ulcerative Colitis,Tofu,Yes
+Ulcerative Colitis,Pasta,No
+Ulcerative Colitis,Tuna,Yes
+Ulcerative Colitis,Shrimp,No
+Ulcerative Colitis,Turkey,Yes
+Ulcerative Colitis,Beef,No
+Ulcerative Colitis,Pork,Yes
+Ulcerative Colitis,Cheese,No
+Ulcerative Colitis,Honey,Yes
+Ulcerative Colitis,Applesauce,No
+Ulcerative Colitis,Whole Wheat Bread,Yes
+Ulcerative Colitis,Cottage Cheese,No
+Ulcerative Colitis,Butter,Yes
+Ulcerative Colitis,Soy Milk,No
+Ulcerative Colitis,Dark Chocolate,Yes
+Ulcerative Colitis,Blueberries,No
+Ulcerative Colitis,Strawberries,Yes
+Ulcerative Colitis,Oranges,No
+Ulcerative Colitis,Grapes,Yes
+Ulcerative Colitis,Pineapple,No
+Ulcerative Colitis,Peppers,Yes
+Ulcerative Colitis,Zucchini,No
+Ulcerative Colitis,Cucumber,Yes
+Ulcerative Colitis,Celery,No
+Ulcerative Colitis,Onions,Yes
+Ulcerative Colitis,Kale,No
+Ulcerative Colitis,Brussels Sprouts,Yes
+Ulcerative Colitis,Cauliflower,No
+Ulcerative Colitis,Squash,Yes
+Ulcerative Colitis,Sweet Corn,No
+Ulcerative Colitis,Mushrooms,Yes
+Bipolar Disorder,Apple,No
+Bipolar Disorder,Banana,Yes
+Bipolar Disorder,Mango,No
+Bipolar Disorder,Burger,Yes
+Bipolar Disorder,Pizza,No
+Bipolar Disorder,Biryani,Yes
+Bipolar Disorder,Spinach,No
+Bipolar Disorder,Broccoli,Yes
+Bipolar Disorder,Chicken,No
+Bipolar Disorder,Salmon,Yes
+Bipolar Disorder,Eggs,No
+Bipolar Disorder,Milk,Yes
+Bipolar Disorder,Almonds,No
+Bipolar Disorder,Oats,Yes
+Bipolar Disorder,Sweet Potatoes,No
+Bipolar Disorder,Quinoa,Yes
+Bipolar Disorder,Greek Yogurt,No
+Bipolar Disorder,Tomatoes,Yes
+Bipolar Disorder,Bell Peppers,No
+Bipolar Disorder,Carrots,Yes
+Bipolar Disorder,Avocado,No
+Bipolar Disorder,Nuts,Yes
+Bipolar Disorder,Chia Seeds,No
+Bipolar Disorder,Olive Oil,Yes
+Bipolar Disorder,Garlic,No
+Bipolar Disorder,Yogurt,Yes
+Bipolar Disorder,Peas,No
+Bipolar Disorder,Rice,Yes
+Bipolar Disorder,Lentils,No
+Bipolar Disorder,Beans,Yes
+Bipolar Disorder,Tofu,No
+Bipolar Disorder,Pasta,Yes
+Bipolar Disorder,Tuna,No
+Bipolar Disorder,Shrimp,Yes
+Bipolar Disorder,Turkey,No
+Bipolar Disorder,Beef,Yes
+Bipolar Disorder,Pork,No
+Bipolar Disorder,Cheese,Yes
+Bipolar Disorder,Honey,No
+Bipolar Disorder,Applesauce,Yes
+Bipolar Disorder,Whole Wheat Bread,No
+Bipolar Disorder,Cottage Cheese,Yes
+Bipolar Disorder,Butter,No
+Bipolar Disorder,Soy Milk,Yes
+Bipolar Disorder,Dark Chocolate,No
+Bipolar Disorder,Blueberries,Yes
+Bipolar Disorder,Strawberries,No
+Bipolar Disorder,Oranges,Yes
+Bipolar Disorder,Grapes,No
+Bipolar Disorder,Pineapple,Yes
+Bipolar Disorder,Peppers,No
+Bipolar Disorder,Zucchini,Yes
+Bipolar Disorder,Cucumber,No
+Bipolar Disorder,Celery,Yes
+Bipolar Disorder,Onions,No
+Bipolar Disorder,Kale,Yes
+Bipolar Disorder,Brussels Sprouts,No
+Bipolar Disorder,Cauliflower,Yes
+Bipolar Disorder,Squash,No
+Bipolar Disorder,Sweet Corn,Yes
+Bipolar Disorder,Mushrooms,No
+Bronchitis,Apple,Yes
+Bronchitis,Banana,No
+Bronchitis,Mango,Yes
+Bronchitis,Burger,No
+Bronchitis,Pizza,Yes
+Bronchitis,Biryani,No
+Bronchitis,Spinach,Yes
+Bronchitis,Broccoli,No
+Bronchitis,Chicken,Yes
+Bronchitis,Salmon,No
+Bronchitis,Eggs,Yes
+Bronchitis,Milk,No
+Bronchitis,Almonds,Yes
+Bronchitis,Oats,No
+Bronchitis,Sweet Potatoes,Yes
+Bronchitis,Quinoa,No
+Bronchitis,Greek Yogurt,Yes
+Bronchitis,Tomatoes,No
+Bronchitis,Bell Peppers,Yes
+Bronchitis,Carrots,No
+Bronchitis,Avocado,Yes
+Bronchitis,Nuts,No
+Bronchitis,Chia Seeds,Yes
+Bronchitis,Olive Oil,No
+Bronchitis,Garlic,Yes
+Bronchitis,Yogurt,No
+Bronchitis,Peas,Yes
+Bronchitis,Rice,No
+Bronchitis,Lentils,Yes
+Bronchitis,Beans,No
+Bronchitis,Tofu,Yes
+Bronchitis,Pasta,No
+Bronchitis,Tuna,Yes
+Bronchitis,Shrimp,No
+Bronchitis,Turkey,Yes
+Bronchitis,Beef,No
+Bronchitis,Pork,Yes
+Bronchitis,Cheese,No
+Bronchitis,Honey,Yes
+Bronchitis,Applesauce,No
+Bronchitis,Whole Wheat Bread,Yes
+Bronchitis,Cottage Cheese,No
+Bronchitis,Butter,Yes
+Bronchitis,Soy Milk,No
+Bronchitis,Dark Chocolate,Yes
+Bronchitis,Blueberries,No
+Bronchitis,Strawberries,Yes
+Bronchitis,Oranges,No
+Bronchitis,Grapes,Yes
+Bronchitis,Pineapple,No
+Bronchitis,Peppers,Yes
+Bronchitis,Zucchini,No
+Bronchitis,Cucumber,Yes
+Bronchitis,Celery,No
+Bronchitis,Onions,Yes
+Bronchitis,Kale,No
+Bronchitis,Brussels Sprouts,Yes
+Bronchitis,Cauliflower,No
+Bronchitis,Squash,Yes
+Bronchitis,Sweet Corn,No
+Bronchitis,Mushrooms,Yes
+Cerebral Palsy,Apple,No
+Cerebral Palsy,Banana,Yes
+Cerebral Palsy,Mango,No
+Cerebral Palsy,Burger,Yes
+Cerebral Palsy,Pizza,No
+Cerebral Palsy,Biryani,Yes
+Cerebral Palsy,Spinach,No
+Cerebral Palsy,Broccoli,Yes
+Cerebral Palsy,Chicken,No
+Cerebral Palsy,Salmon,Yes
+Cerebral Palsy,Eggs,No
+Cerebral Palsy,Milk,Yes
+Cerebral Palsy,Almonds,No
+Cerebral Palsy,Oats,Yes
+Cerebral Palsy,Sweet Potatoes,No
+Cerebral Palsy,Quinoa,Yes
+Cerebral Palsy,Greek Yogurt,No
+Cerebral Palsy,Tomatoes,Yes
+Cerebral Palsy,Bell Peppers,No
+Cerebral Palsy,Carrots,Yes
+Cerebral Palsy,Avocado,No
+Cerebral Palsy,Nuts,Yes
+Cerebral Palsy,Chia Seeds,No
+Cerebral Palsy,Olive Oil,Yes
+Cerebral Palsy,Garlic,No
+Cerebral Palsy,Yogurt,Yes
+Cerebral Palsy,Peas,No
+Cerebral Palsy,Rice,Yes
+Cerebral Palsy,Lentils,No
+Cerebral Palsy,Beans,Yes
+Cerebral Palsy,Tofu,No
+Cerebral Palsy,Pasta,Yes
+Cerebral Palsy,Tuna,No
+Cerebral Palsy,Shrimp,Yes
+Cerebral Palsy,Turkey,No
+Cerebral Palsy,Beef,Yes
+Cerebral Palsy,Pork,No
+Cerebral Palsy,Cheese,Yes
+Cerebral Palsy,Honey,No
+Cerebral Palsy,Applesauce,Yes
+Cerebral Palsy,Whole Wheat Bread,No
+Cerebral Palsy,Cottage Cheese,Yes
+Cerebral Palsy,Butter,No
+Cerebral Palsy,Soy Milk,Yes
+Cerebral Palsy,Dark Chocolate,No
+Cerebral Palsy,Blueberries,Yes
+Cerebral Palsy,Strawberries,No
+Cerebral Palsy,Oranges,Yes
+Cerebral Palsy,Grapes,No
+Cerebral Palsy,Pineapple,Yes
+Cerebral Palsy,Peppers,No
+Cerebral Palsy,Zucchini,Yes
+Cerebral Palsy,Cucumber,No
+Cerebral Palsy,Celery,Yes
+Cerebral Palsy,Onions,No
+Cerebral Palsy,Kale,Yes
+Cerebral Palsy,Brussels Sprouts,No
+Cerebral Palsy,Cauliflower,Yes
+Cerebral Palsy,Squash,No
+Cerebral Palsy,Sweet Corn,Yes
+Cerebral Palsy,Mushrooms,No
+Colorectal Cancer,Apple,Yes
+Colorectal Cancer,Banana,No
+Colorectal Cancer,Mango,Yes
+Colorectal Cancer,Burger,No
+Colorectal Cancer,Pizza,Yes
+Colorectal Cancer,Biryani,No
+Colorectal Cancer,Spinach,Yes
+Colorectal Cancer,Broccoli,No
+Colorectal Cancer,Chicken,Yes
+Colorectal Cancer,Salmon,No
+Colorectal Cancer,Eggs,Yes
+Colorectal Cancer,Milk,No
+Colorectal Cancer,Almonds,Yes
+Colorectal Cancer,Oats,No
+Colorectal Cancer,Sweet Potatoes,Yes
+Colorectal Cancer,Quinoa,No
+Colorectal Cancer,Greek Yogurt,Yes
+Colorectal Cancer,Tomatoes,No
+Colorectal Cancer,Bell Peppers,Yes
+Colorectal Cancer,Carrots,No
+Colorectal Cancer,Avocado,Yes
+Colorectal Cancer,Nuts,No
+Colorectal Cancer,Chia Seeds,Yes
+Colorectal Cancer,Olive Oil,No
+Colorectal Cancer,Garlic,Yes
+Colorectal Cancer,Yogurt,No
+Colorectal Cancer,Peas,Yes
+Colorectal Cancer,Rice,No
+Colorectal Cancer,Lentils,Yes
+Colorectal Cancer,Beans,No
+Colorectal Cancer,Tofu,Yes
+Colorectal Cancer,Pasta,No
+Colorectal Cancer,Tuna,Yes
+Colorectal Cancer,Shrimp,No
+Colorectal Cancer,Turkey,Yes
+Colorectal Cancer,Beef,No
+Colorectal Cancer,Pork,Yes
+Colorectal Cancer,Cheese,No
+Colorectal Cancer,Honey,Yes
+Colorectal Cancer,Applesauce,No
+Colorectal Cancer,Whole Wheat Bread,Yes
+Colorectal Cancer,Cottage Cheese,No
+Colorectal Cancer,Butter,Yes
+Colorectal Cancer,Soy Milk,No
+Colorectal Cancer,Dark Chocolate,Yes
+Colorectal Cancer,Blueberries,No
+Colorectal Cancer,Strawberries,Yes
+Colorectal Cancer,Oranges,No
+Colorectal Cancer,Grapes,Yes
+Colorectal Cancer,Pineapple,No
+Colorectal Cancer,Peppers,Yes
+Colorectal Cancer,Zucchini,No
+Colorectal Cancer,Cucumber,Yes
+Colorectal Cancer,Celery,No
+Colorectal Cancer,Onions,Yes
+Colorectal Cancer,Kale,No
+Colorectal Cancer,Brussels Sprouts,Yes
+Colorectal Cancer,Cauliflower,No
+Colorectal Cancer,Squash,Yes
+Colorectal Cancer,Sweet Corn,No
+Colorectal Cancer,Mushrooms,Yes
+Hypertensive Heart Disease,Apple,No
+Hypertensive Heart Disease,Banana,Yes
+Hypertensive Heart Disease,Mango,No
+Hypertensive Heart Disease,Burger,Yes
+Hypertensive Heart Disease,Pizza,No
+Hypertensive Heart Disease,Biryani,Yes
+Hypertensive Heart Disease,Spinach,No
+Hypertensive Heart Disease,Broccoli,Yes
+Hypertensive Heart Disease,Chicken,No
+Hypertensive Heart Disease,Salmon,Yes
+Hypertensive Heart Disease,Eggs,No
+Hypertensive Heart Disease,Milk,Yes
+Hypertensive Heart Disease,Almonds,No
+Hypertensive Heart Disease,Oats,Yes
+Hypertensive Heart Disease,Sweet Potatoes,No
+Hypertensive Heart Disease,Quinoa,Yes
+Hypertensive Heart Disease,Greek Yogurt,No
+Hypertensive Heart Disease,Tomatoes,Yes
+Hypertensive Heart Disease,Bell Peppers,No
+Hypertensive Heart Disease,Carrots,Yes
+Hypertensive Heart Disease,Avocado,No
+Hypertensive Heart Disease,Nuts,Yes
+Hypertensive Heart Disease,Chia Seeds,No
+Hypertensive Heart Disease,Olive Oil,Yes
+Hypertensive Heart Disease,Garlic,No
+Hypertensive Heart Disease,Yogurt,Yes
+Hypertensive Heart Disease,Peas,No
+Hypertensive Heart Disease,Rice,Yes
+Hypertensive Heart Disease,Lentils,No
+Hypertensive Heart Disease,Beans,Yes
+Hypertensive Heart Disease,Tofu,No
+Hypertensive Heart Disease,Pasta,Yes
+Hypertensive Heart Disease,Tuna,No
+Hypertensive Heart Disease,Shrimp,Yes
+Hypertensive Heart Disease,Turkey,No
+Hypertensive Heart Disease,Beef,Yes
+Hypertensive Heart Disease,Pork,No
+Hypertensive Heart Disease,Cheese,Yes
+Hypertensive Heart Disease,Honey,No
+Hypertensive Heart Disease,Applesauce,Yes
+Hypertensive Heart Disease,Whole Wheat Bread,No
+Hypertensive Heart Disease,Cottage Cheese,Yes
+Hypertensive Heart Disease,Butter,No
+Hypertensive Heart Disease,Soy Milk,Yes
+Hypertensive Heart Disease,Dark Chocolate,No
+Hypertensive Heart Disease,Blueberries,Yes
+Hypertensive Heart Disease,Strawberries,No
+Hypertensive Heart Disease,Oranges,Yes
+Hypertensive Heart Disease,Grapes,No
+Hypertensive Heart Disease,Pineapple,Yes
+Hypertensive Heart Disease,Peppers,No
+Hypertensive Heart Disease,Zucchini,Yes
+Hypertensive Heart Disease,Cucumber,No
+Hypertensive Heart Disease,Celery,Yes
+Hypertensive Heart Disease,Onions,No
+Hypertensive Heart Disease,Kale,Yes
+Hypertensive Heart Disease,Brussels Sprouts,No
+Hypertensive Heart Disease,Cauliflower,Yes
+Hypertensive Heart Disease,Squash,No
+Hypertensive Heart Disease,Sweet Corn,Yes
+Hypertensive Heart Disease,Mushrooms,No
+Multiple Sclerosis,Apple,Yes
+Multiple Sclerosis,Banana,No
+Multiple Sclerosis,Mango,Yes
+Multiple Sclerosis,Burger,No
+Multiple Sclerosis,Pizza,Yes
+Multiple Sclerosis,Biryani,No
+Multiple Sclerosis,Spinach,Yes
+Multiple Sclerosis,Broccoli,No
+Multiple Sclerosis,Chicken,Yes
+Multiple Sclerosis,Salmon,No
+Multiple Sclerosis,Eggs,Yes
+Multiple Sclerosis,Milk,No
+Multiple Sclerosis,Almonds,Yes
+Multiple Sclerosis,Oats,No
+Multiple Sclerosis,Sweet Potatoes,Yes
+Multiple Sclerosis,Quinoa,No
+Multiple Sclerosis,Greek Yogurt,Yes
+Multiple Sclerosis,Tomatoes,No
+Multiple Sclerosis,Bell Peppers,Yes
+Multiple Sclerosis,Carrots,No
+Multiple Sclerosis,Avocado,Yes
+Multiple Sclerosis,Nuts,No
+Multiple Sclerosis,Chia Seeds,Yes
+Multiple Sclerosis,Olive Oil,No
+Multiple Sclerosis,Garlic,Yes
+Multiple Sclerosis,Yogurt,No
+Multiple Sclerosis,Peas,Yes
+Multiple Sclerosis,Rice,No
+Multiple Sclerosis,Lentils,Yes
+Multiple Sclerosis,Beans,No
+Multiple Sclerosis,Tofu,Yes
+Multiple Sclerosis,Pasta,No
+Multiple Sclerosis,Tuna,Yes
+Multiple Sclerosis,Shrimp,No
+Multiple Sclerosis,Turkey,Yes
+Multiple Sclerosis,Beef,No
+Multiple Sclerosis,Pork,Yes
+Multiple Sclerosis,Cheese,No
+Multiple Sclerosis,Honey,Yes
+Multiple Sclerosis,Applesauce,No
+Multiple Sclerosis,Whole Wheat Bread,Yes
+Multiple Sclerosis,Cottage Cheese,No
+Multiple Sclerosis,Butter,Yes
+Multiple Sclerosis,Soy Milk,No
+Multiple Sclerosis,Dark Chocolate,Yes
+Multiple Sclerosis,Blueberries,No
+Multiple Sclerosis,Strawberries,Yes
+Multiple Sclerosis,Oranges,No
+Multiple Sclerosis,Grapes,Yes
+Multiple Sclerosis,Pineapple,No
+Multiple Sclerosis,Peppers,Yes
+Multiple Sclerosis,Zucchini,No
+Multiple Sclerosis,Cucumber,Yes
+Multiple Sclerosis,Celery,No
+Multiple Sclerosis,Onions,Yes
+Multiple Sclerosis,Kale,No
+Multiple Sclerosis,Brussels Sprouts,Yes
+Multiple Sclerosis,Cauliflower,No
+Multiple Sclerosis,Squash,Yes
+Multiple Sclerosis,Sweet Corn,No
+Multiple Sclerosis,Mushrooms,Yes
+Myocardial Infarction,Apple,No
+Myocardial Infarction,Banana,Yes
+Myocardial Infarction,Mango,No
+Myocardial Infarction,Burger,Yes
+Myocardial Infarction,Pizza,No
+Myocardial Infarction,Biryani,Yes
+Myocardial Infarction,Spinach,No
+Myocardial Infarction,Broccoli,Yes
+Myocardial Infarction,Chicken,No
+Myocardial Infarction,Salmon,Yes
+Myocardial Infarction,Eggs,No
+Myocardial Infarction,Milk,Yes
+Myocardial Infarction,Almonds,No
+Myocardial Infarction,Oats,Yes
+Myocardial Infarction,Sweet Potatoes,No
+Myocardial Infarction,Quinoa,Yes
+Myocardial Infarction,Greek Yogurt,No
+Myocardial Infarction,Tomatoes,Yes
+Myocardial Infarction,Bell Peppers,No
+Myocardial Infarction,Carrots,Yes
+Myocardial Infarction,Avocado,No
+Myocardial Infarction,Nuts,Yes
+Myocardial Infarction,Chia Seeds,No
+Myocardial Infarction,Olive Oil,Yes
+Myocardial Infarction,Garlic,No
+Myocardial Infarction,Yogurt,Yes
+Myocardial Infarction,Peas,No
+Myocardial Infarction,Rice,Yes
+Myocardial Infarction,Lentils,No
+Myocardial Infarction,Beans,Yes
+Myocardial Infarction,Tofu,No
+Myocardial Infarction,Pasta,Yes
+Myocardial Infarction,Tuna,No
+Myocardial Infarction,Shrimp,Yes
+Myocardial Infarction,Turkey,No
+Myocardial Infarction,Beef,Yes
+Myocardial Infarction,Pork,No
+Myocardial Infarction,Cheese,Yes
+Myocardial Infarction,Honey,No
+Myocardial Infarction,Applesauce,Yes
+Myocardial Infarction,Whole Wheat Bread,No
+Myocardial Infarction,Cottage Cheese,Yes
+Myocardial Infarction,Butter,No
+Myocardial Infarction,Soy Milk,Yes
+Myocardial Infarction,Dark Chocolate,No
+Myocardial Infarction,Blueberries,Yes
+Myocardial Infarction,Strawberries,No
+Myocardial Infarction,Oranges,Yes
+Myocardial Infarction,Grapes,No
+Myocardial Infarction,Pineapple,Yes
+Myocardial Infarction,Peppers,No
+Myocardial Infarction,Zucchini,Yes
+Myocardial Infarction,Cucumber,No
+Myocardial Infarction,Celery,Yes
+Myocardial Infarction,Onions,No
+Myocardial Infarction,Kale,Yes
+Myocardial Infarction,Brussels Sprouts,No
+Myocardial Infarction,Cauliflower,Yes
+Myocardial Infarction,Squash,No
+Myocardial Infarction,Sweet Corn,Yes
+Myocardial Infarction,Mushrooms,No
+Osteoporosis,Apple,Yes
+Osteoporosis,Banana,No
+Osteoporosis,Mango,Yes
+Osteoporosis,Burger,No
+Osteoporosis,Pizza,Yes
+Osteoporosis,Biryani,No
+Osteoporosis,Spinach,Yes
+Osteoporosis,Broccoli,No
+Osteoporosis,Chicken,Yes
+Osteoporosis,Salmon,No
+Osteoporosis,Eggs,Yes
+Osteoporosis,Milk,No
+Osteoporosis,Almonds,Yes
+Osteoporosis,Oats,No
+Osteoporosis,Sweet Potatoes,Yes
+Osteoporosis,Quinoa,No
+Osteoporosis,Greek Yogurt,Yes
+Osteoporosis,Tomatoes,No
+Osteoporosis,Bell Peppers,Yes
+Osteoporosis,Carrots,No
+Osteoporosis,Avocado,Yes
+Osteoporosis,Nuts,No
+Osteoporosis,Chia Seeds,Yes
+Osteoporosis,Olive Oil,No
+Osteoporosis,Garlic,Yes
+Osteoporosis,Yogurt,No
+Osteoporosis,Peas,Yes
+Osteoporosis,Rice,No
+Osteoporosis,Lentils,Yes
+Osteoporosis,Beans,No
+Osteoporosis,Tofu,Yes
+Osteoporosis,Pasta,No
+Osteoporosis,Tuna,Yes
+Osteoporosis,Shrimp,No
+Osteoporosis,Turkey,Yes
+Osteoporosis,Beef,No
+Osteoporosis,Pork,Yes
+Osteoporosis,Cheese,No
+Osteoporosis,Honey,Yes
+Osteoporosis,Applesauce,No
+Osteoporosis,Whole Wheat Bread,Yes
+Osteoporosis,Cottage Cheese,No
+Osteoporosis,Butter,Yes
+Osteoporosis,Soy Milk,No
+Osteoporosis,Dark Chocolate,Yes
+Osteoporosis,Blueberries,No
+Osteoporosis,Strawberries,Yes
+Osteoporosis,Oranges,No
+Osteoporosis,Grapes,Yes
+Osteoporosis,Pineapple,No
+Osteoporosis,Peppers,Yes
+Osteoporosis,Zucchini,No
+Osteoporosis,Cucumber,Yes
+Osteoporosis,Celery,No
+Osteoporosis,Onions,Yes
+Osteoporosis,Kale,No
+Osteoporosis,Brussels Sprouts,Yes
+Osteoporosis,Cauliflower,No
+Osteoporosis,Squash,Yes
+Osteoporosis,Sweet Corn,No
+Osteoporosis,Mushrooms,Yes
+Chronic Obstructive Pulmonary Disease,Apple,No
+Chronic Obstructive Pulmonary Disease,Banana,Yes
+Chronic Obstructive Pulmonary Disease,Mango,No
+Chronic Obstructive Pulmonary Disease,Burger,Yes
+Chronic Obstructive Pulmonary Disease,Pizza,No
+Chronic Obstructive Pulmonary Disease,Biryani,Yes
+Chronic Obstructive Pulmonary Disease,Spinach,No
+Chronic Obstructive Pulmonary Disease,Broccoli,Yes
+Chronic Obstructive Pulmonary Disease,Chicken,No
+Chronic Obstructive Pulmonary Disease,Salmon,Yes
+Chronic Obstructive Pulmonary Disease,Eggs,No
+Chronic Obstructive Pulmonary Disease,Milk,Yes
+Chronic Obstructive Pulmonary Disease,Almonds,No
+Chronic Obstructive Pulmonary Disease,Oats,Yes
+Chronic Obstructive Pulmonary Disease,Sweet Potatoes,No
+Chronic Obstructive Pulmonary Disease,Quinoa,Yes
+Chronic Obstructive Pulmonary Disease,Greek Yogurt,No
+Chronic Obstructive Pulmonary Disease,Tomatoes,Yes
+Chronic Obstructive Pulmonary Disease,Bell Peppers,No
+Chronic Obstructive Pulmonary Disease,Carrots,Yes
+Chronic Obstructive Pulmonary Disease,Avocado,No
+Chronic Obstructive Pulmonary Disease,Nuts,Yes
+Chronic Obstructive Pulmonary Disease,Chia Seeds,No
+Chronic Obstructive Pulmonary Disease,Olive Oil,Yes
+Chronic Obstructive Pulmonary Disease,Garlic,No
+Chronic Obstructive Pulmonary Disease,Yogurt,Yes
+Chronic Obstructive Pulmonary Disease,Peas,No
+Chronic Obstructive Pulmonary Disease,Rice,Yes
+Chronic Obstructive Pulmonary Disease,Lentils,No
+Chronic Obstructive Pulmonary Disease,Beans,Yes
+Chronic Obstructive Pulmonary Disease,Tofu,No
+Chronic Obstructive Pulmonary Disease,Pasta,Yes
+Chronic Obstructive Pulmonary Disease,Tuna,No
+Chronic Obstructive Pulmonary Disease,Shrimp,Yes
+Chronic Obstructive Pulmonary Disease,Turkey,No
+Chronic Obstructive Pulmonary Disease,Beef,Yes
+Chronic Obstructive Pulmonary Disease,Pork,No
+Chronic Obstructive Pulmonary Disease,Cheese,Yes
+Chronic Obstructive Pulmonary Disease,Honey,No
+Chronic Obstructive Pulmonary Disease,Applesauce,Yes
+Chronic Obstructive Pulmonary Disease,Whole Wheat Bread,No
+Chronic Obstructive Pulmonary Disease,Cottage Cheese,Yes
+Chronic Obstructive Pulmonary Disease,Butter,No
+Chronic Obstructive Pulmonary Disease,Soy Milk,Yes
+Chronic Obstructive Pulmonary Disease,Dark Chocolate,No
+Chronic Obstructive Pulmonary Disease,Blueberries,Yes
+Chronic Obstructive Pulmonary Disease,Strawberries,No
+Chronic Obstructive Pulmonary Disease,Oranges,Yes
+Chronic Obstructive Pulmonary Disease,Grapes,No
+Chronic Obstructive Pulmonary Disease,Pineapple,Yes
+Chronic Obstructive Pulmonary Disease,Peppers,No
+Chronic Obstructive Pulmonary Disease,Zucchini,Yes
+Chronic Obstructive Pulmonary Disease,Cucumber,No
+Chronic Obstructive Pulmonary Disease,Celery,Yes
+Chronic Obstructive Pulmonary Disease,Onions,No
+Chronic Obstructive Pulmonary Disease,Kale,Yes
+Chronic Obstructive Pulmonary Disease,Brussels Sprouts,No
+Chronic Obstructive Pulmonary Disease,Cauliflower,Yes
+Chronic Obstructive Pulmonary Disease,Squash,No
+Chronic Obstructive Pulmonary Disease,Sweet Corn,Yes
+Chronic Obstructive Pulmonary Disease,Mushrooms,No
+Epilepsy,Apple,Yes
+Epilepsy,Banana,No
+Epilepsy,Mango,Yes
+Epilepsy,Burger,No
+Epilepsy,Pizza,Yes
+Epilepsy,Biryani,No
+Epilepsy,Spinach,Yes
+Epilepsy,Broccoli,No
+Epilepsy,Chicken,Yes
+Epilepsy,Salmon,No
+Epilepsy,Eggs,Yes
+Epilepsy,Milk,No
+Epilepsy,Almonds,Yes
+Epilepsy,Oats,No
+Epilepsy,Sweet Potatoes,Yes
+Epilepsy,Quinoa,No
+Epilepsy,Greek Yogurt,Yes
+Epilepsy,Tomatoes,No
+Epilepsy,Bell Peppers,Yes
+Epilepsy,Carrots,No
+Epilepsy,Avocado,Yes
+Epilepsy,Nuts,No
+Epilepsy,Chia Seeds,Yes
+Epilepsy,Olive Oil,No
+Epilepsy,Garlic,Yes
+Epilepsy,Yogurt,No
+Epilepsy,Peas,Yes
+Epilepsy,Rice,No
+Epilepsy,Lentils,Yes
+Epilepsy,Beans,No
+Epilepsy,Tofu,Yes
+Epilepsy,Pasta,No
+Epilepsy,Tuna,Yes
+Epilepsy,Shrimp,No
+Epilepsy,Turkey,Yes
+Epilepsy,Beef,No
+Epilepsy,Pork,Yes
+Epilepsy,Cheese,No
+Epilepsy,Honey,Yes
+Epilepsy,Applesauce,No
+Epilepsy,Whole Wheat Bread,Yes
+Epilepsy,Cottage Cheese,No
+Epilepsy,Butter,Yes
+Epilepsy,Soy Milk,No
+Epilepsy,Dark Chocolate,Yes
+Epilepsy,Blueberries,No
+Epilepsy,Strawberries,Yes
+Epilepsy,Oranges,No
+Epilepsy,Grapes,Yes
+Epilepsy,Pineapple,No
+Epilepsy,Peppers,Yes
+Epilepsy,Zucchini,No
+Epilepsy,Cucumber,Yes
+Epilepsy,Celery,No
+Epilepsy,Onions,Yes
+Epilepsy,Kale,No
+Epilepsy,Brussels Sprouts,Yes
+Epilepsy,Cauliflower,No
+Epilepsy,Squash,Yes
+Epilepsy,Sweet Corn,No
+Epilepsy,Mushrooms,Yes
+Psoriasis,Apple,No
+Psoriasis,Banana,Yes
+Psoriasis,Mango,No
+Psoriasis,Burger,Yes
+Psoriasis,Pizza,No
+Psoriasis,Biryani,Yes
+Psoriasis,Spinach,No
+Psoriasis,Broccoli,Yes
+Psoriasis,Chicken,No
+Psoriasis,Salmon,Yes
+Psoriasis,Eggs,No
+Psoriasis,Milk,Yes
+Psoriasis,Almonds,No
+Psoriasis,Oats,Yes
+Psoriasis,Sweet Potatoes,No
+Psoriasis,Quinoa,Yes
+Psoriasis,Greek Yogurt,No
+Psoriasis,Tomatoes,Yes
+Psoriasis,Bell Peppers,No
+Psoriasis,Carrots,Yes
+Psoriasis,Avocado,No
+Psoriasis,Nuts,Yes
+Psoriasis,Chia Seeds,No
+Psoriasis,Olive Oil,Yes
+Psoriasis,Garlic,No
+Psoriasis,Yogurt,Yes
+Psoriasis,Peas,No
+Psoriasis,Rice,Yes
+Psoriasis,Lentils,No
+Psoriasis,Beans,Yes
+Psoriasis,Tofu,No
+Psoriasis,Pasta,Yes
+Psoriasis,Tuna,No
+Psoriasis,Shrimp,Yes
+Psoriasis,Turkey,No
+Psoriasis,Beef,Yes
+Psoriasis,Pork,No
+Psoriasis,Cheese,Yes
+Psoriasis,Honey,No
+Psoriasis,Applesauce,Yes
+Psoriasis,Whole Wheat Bread,No
+Psoriasis,Cottage Cheese,Yes
+Psoriasis,Butter,No
+Psoriasis,Soy Milk,Yes
+Psoriasis,Dark Chocolate,No
+Psoriasis,Blueberries,Yes
+Psoriasis,Strawberries,No
+Psoriasis,Oranges,Yes
+Psoriasis,Grapes,No
+Psoriasis,Pineapple,Yes
+Psoriasis,Peppers,No
+Psoriasis,Zucchini,Yes
+Psoriasis,Cucumber,No
+Psoriasis,Celery,Yes
+Psoriasis,Onions,No
+Psoriasis,Kale,Yes
+Psoriasis,Brussels Sprouts,No
+Psoriasis,Cauliflower,Yes
+Psoriasis,Squash,No
+Psoriasis,Sweet Corn,Yes
+Psoriasis,Mushrooms,No
+Rubella,Apple,Yes
+Rubella,Banana,No
+Rubella,Mango,Yes
+Rubella,Burger,No
+Rubella,Pizza,Yes
+Rubella,Biryani,No
+Rubella,Spinach,Yes
+Rubella,Broccoli,No
+Rubella,Chicken,Yes
+Rubella,Salmon,No
+Rubella,Eggs,Yes
+Rubella,Milk,No
+Rubella,Almonds,Yes
+Rubella,Oats,No
+Rubella,Sweet Potatoes,Yes
+Rubella,Quinoa,No
+Rubella,Greek Yogurt,Yes
+Rubella,Tomatoes,No
+Rubella,Bell Peppers,Yes
+Rubella,Carrots,No
+Rubella,Avocado,Yes
+Rubella,Nuts,No
+Rubella,Chia Seeds,Yes
+Rubella,Olive Oil,No
+Rubella,Garlic,Yes
+Rubella,Yogurt,No
+Rubella,Peas,Yes
+Rubella,Rice,No
+Rubella,Lentils,Yes
+Rubella,Beans,No
+Rubella,Tofu,Yes
+Rubella,Pasta,No
+Rubella,Tuna,Yes
+Rubella,Shrimp,No
+Rubella,Turkey,Yes
+Rubella,Beef,No
+Rubella,Pork,Yes
+Rubella,Cheese,No
+Rubella,Honey,Yes
+Rubella,Applesauce,No
+Rubella,Whole Wheat Bread,Yes
+Rubella,Cottage Cheese,No
+Rubella,Butter,Yes
+Rubella,Soy Milk,No
+Rubella,Dark Chocolate,Yes
+Rubella,Blueberries,No
+Rubella,Strawberries,Yes
+Rubella,Oranges,No
+Rubella,Grapes,Yes
+Rubella,Pineapple,No
+Rubella,Peppers,Yes
+Rubella,Zucchini,No
+Rubella,Cucumber,Yes
+Rubella,Celery,No
+Rubella,Onions,Yes
+Rubella,Kale,No
+Rubella,Brussels Sprouts,Yes
+Rubella,Cauliflower,No
+Rubella,Squash,Yes
+Rubella,Sweet Corn,No
+Rubella,Mushrooms,Yes
+Cirrhosis,Apple,No
+Cirrhosis,Banana,Yes
+Cirrhosis,Mango,No
+Cirrhosis,Burger,Yes
+Cirrhosis,Pizza,No
+Cirrhosis,Biryani,Yes
+Cirrhosis,Spinach,No
+Cirrhosis,Broccoli,Yes
+Cirrhosis,Chicken,No
+Cirrhosis,Salmon,Yes
+Cirrhosis,Eggs,No
+Cirrhosis,Milk,Yes
+Cirrhosis,Almonds,No
+Cirrhosis,Oats,Yes
+Cirrhosis,Sweet Potatoes,No
+Cirrhosis,Quinoa,Yes
+Cirrhosis,Greek Yogurt,No
+Cirrhosis,Tomatoes,Yes
+Cirrhosis,Bell Peppers,No
+Cirrhosis,Carrots,Yes
+Cirrhosis,Avocado,No
+Cirrhosis,Nuts,Yes
+Cirrhosis,Chia Seeds,No
+Cirrhosis,Olive Oil,Yes
+Cirrhosis,Garlic,No
+Cirrhosis,Yogurt,Yes
+Cirrhosis,Peas,No
+Cirrhosis,Rice,Yes
+Cirrhosis,Lentils,No
+Cirrhosis,Beans,Yes
+Cirrhosis,Tofu,No
+Cirrhosis,Pasta,Yes
+Cirrhosis,Tuna,No
+Cirrhosis,Shrimp,Yes
+Cirrhosis,Turkey,No
+Cirrhosis,Beef,Yes
+Cirrhosis,Pork,No
+Cirrhosis,Cheese,Yes
+Cirrhosis,Honey,No
+Cirrhosis,Applesauce,Yes
+Cirrhosis,Whole Wheat Bread,No
+Cirrhosis,Cottage Cheese,Yes
+Cirrhosis,Butter,No
+Cirrhosis,Soy Milk,Yes
+Cirrhosis,Dark Chocolate,No
+Cirrhosis,Blueberries,Yes
+Cirrhosis,Strawberries,No
+Cirrhosis,Oranges,Yes
+Cirrhosis,Grapes,No
+Cirrhosis,Pineapple,Yes
+Cirrhosis,Peppers,No
+Cirrhosis,Zucchini,Yes
+Cirrhosis,Cucumber,No
+Cirrhosis,Celery,Yes
+Cirrhosis,Onions,No
+Cirrhosis,Kale,Yes
+Cirrhosis,Brussels Sprouts,No
+Cirrhosis,Cauliflower,Yes
+Cirrhosis,Squash,No
+Cirrhosis,Sweet Corn,Yes
+Cirrhosis,Mushrooms,No
+Conjunctivitis,Apple,Yes
+Conjunctivitis,Banana,No
+Conjunctivitis,Mango,Yes
+Conjunctivitis,Burger,No
+Conjunctivitis,Pizza,Yes
+Conjunctivitis,Biryani,No
+Conjunctivitis,Spinach,Yes
+Conjunctivitis,Broccoli,No
+Conjunctivitis,Chicken,Yes
+Conjunctivitis,Salmon,No
+Conjunctivitis,Eggs,Yes
+Conjunctivitis,Milk,No
+Conjunctivitis,Almonds,Yes
+Conjunctivitis,Oats,No
+Conjunctivitis,Sweet Potatoes,Yes
+Conjunctivitis,Quinoa,No
+Conjunctivitis,Greek Yogurt,Yes
+Conjunctivitis,Tomatoes,No
+Conjunctivitis,Bell Peppers,Yes
+Conjunctivitis,Carrots,No
+Conjunctivitis,Avocado,Yes
+Conjunctivitis,Nuts,No
+Conjunctivitis,Chia Seeds,Yes
+Conjunctivitis,Olive Oil,No
+Conjunctivitis,Garlic,Yes
+Conjunctivitis,Yogurt,No
+Conjunctivitis,Peas,Yes
+Conjunctivitis,Rice,No
+Conjunctivitis,Lentils,Yes
+Conjunctivitis,Beans,No
+Conjunctivitis,Tofu,Yes
+Conjunctivitis,Pasta,No
+Conjunctivitis,Tuna,Yes
+Conjunctivitis,Shrimp,No
+Conjunctivitis,Turkey,Yes
+Conjunctivitis,Beef,No
+Conjunctivitis,Pork,Yes
+Conjunctivitis,Cheese,No
+Conjunctivitis,Honey,Yes
+Conjunctivitis,Applesauce,No
+Conjunctivitis,Whole Wheat Bread,Yes
+Conjunctivitis,Cottage Cheese,No
+Conjunctivitis,Butter,Yes
+Conjunctivitis,Soy Milk,No
+Conjunctivitis,Dark Chocolate,Yes
+Conjunctivitis,Blueberries,No
+Conjunctivitis,Strawberries,Yes
+Conjunctivitis,Oranges,No
+Conjunctivitis,Grapes,Yes
+Conjunctivitis,Pineapple,No
+Conjunctivitis,Peppers,Yes
+Conjunctivitis,Zucchini,No
+Conjunctivitis,Cucumber,Yes
+Conjunctivitis,Celery,No
+Conjunctivitis,Onions,Yes
+Conjunctivitis,Kale,No
+Conjunctivitis,Brussels Sprouts,Yes
+Conjunctivitis,Cauliflower,No
+Conjunctivitis,Squash,Yes
+Conjunctivitis,Sweet Corn,No
+Conjunctivitis,Mushrooms,Yes
+Liver Disease,Apple,No
+Liver Disease,Banana,Yes
+Liver Disease,Mango,No
+Liver Disease,Burger,Yes
+Liver Disease,Pizza,No
+Liver Disease,Biryani,Yes
+Liver Disease,Spinach,No
+Liver Disease,Broccoli,Yes
+Liver Disease,Chicken,No
+Liver Disease,Salmon,Yes
+Liver Disease,Eggs,No
+Liver Disease,Milk,Yes
+Liver Disease,Almonds,No
+Liver Disease,Oats,Yes
+Liver Disease,Sweet Potatoes,No
+Liver Disease,Quinoa,Yes
+Liver Disease,Greek Yogurt,No
+Liver Disease,Tomatoes,Yes
+Liver Disease,Bell Peppers,No
+Liver Disease,Carrots,Yes
+Liver Disease,Avocado,No
+Liver Disease,Nuts,Yes
+Liver Disease,Chia Seeds,No
+Liver Disease,Olive Oil,Yes
+Liver Disease,Garlic,No
+Liver Disease,Yogurt,Yes
+Liver Disease,Peas,No
+Liver Disease,Rice,Yes
+Liver Disease,Lentils,No
+Liver Disease,Beans,Yes
+Liver Disease,Tofu,No
+Liver Disease,Pasta,Yes
+Liver Disease,Tuna,No
+Liver Disease,Shrimp,Yes
+Liver Disease,Turkey,No
+Liver Disease,Beef,Yes
+Liver Disease,Pork,No
+Liver Disease,Cheese,Yes
+Liver Disease,Honey,No
+Liver Disease,Applesauce,Yes
+Liver Disease,Whole Wheat Bread,No
+Liver Disease,Cottage Cheese,Yes
+Liver Disease,Butter,No
+Liver Disease,Soy Milk,Yes
+Liver Disease,Dark Chocolate,No
+Liver Disease,Blueberries,Yes
+Liver Disease,Strawberries,No
+Liver Disease,Oranges,Yes
+Liver Disease,Grapes,No
+Liver Disease,Pineapple,Yes
+Liver Disease,Peppers,No
+Liver Disease,Zucchini,Yes
+Liver Disease,Cucumber,No
+Liver Disease,Celery,Yes
+Liver Disease,Onions,No
+Liver Disease,Kale,Yes
+Liver Disease,Brussels Sprouts,No
+Liver Disease,Cauliflower,Yes
+Liver Disease,Squash,No
+Liver Disease,Sweet Corn,Yes
+Liver Disease,Mushrooms,No
+Malaria,Apple,Yes
+Malaria,Banana,No
+Malaria,Mango,Yes
+Malaria,Burger,No
+Malaria,Pizza,Yes
+Malaria,Biryani,No
+Malaria,Spinach,Yes
+Malaria,Broccoli,No
+Malaria,Chicken,Yes
+Malaria,Salmon,No
+Malaria,Eggs,Yes
+Malaria,Milk,No
+Malaria,Almonds,Yes
+Malaria,Oats,No
+Malaria,Sweet Potatoes,Yes
+Malaria,Quinoa,No
+Malaria,Greek Yogurt,Yes
+Malaria,Tomatoes,No
+Malaria,Bell Peppers,Yes
+Malaria,Carrots,No
+Malaria,Avocado,Yes
+Malaria,Nuts,No
+Malaria,Chia Seeds,Yes
+Malaria,Olive Oil,No
+Malaria,Garlic,Yes
+Malaria,Yogurt,No
+Malaria,Peas,Yes
+Malaria,Rice,No
+Malaria,Lentils,Yes
+Malaria,Beans,No
+Malaria,Tofu,Yes
+Malaria,Pasta,No
+Malaria,Tuna,Yes
+Malaria,Shrimp,No
+Malaria,Turkey,Yes
+Malaria,Beef,No
+Malaria,Pork,Yes
+Malaria,Cheese,No
+Malaria,Honey,Yes
+Malaria,Applesauce,No
+Malaria,Whole Wheat Bread,Yes
+Malaria,Cottage Cheese,No
+Malaria,Butter,Yes
+Malaria,Soy Milk,No
+Malaria,Dark Chocolate,Yes
+Malaria,Blueberries,No
+Malaria,Strawberries,Yes
+Malaria,Oranges,No
+Malaria,Grapes,Yes
+Malaria,Pineapple,No
+Malaria,Peppers,Yes
+Malaria,Zucchini,No
+Malaria,Cucumber,Yes
+Malaria,Celery,No
+Malaria,Onions,Yes
+Malaria,Kale,No
+Malaria,Brussels Sprouts,Yes
+Malaria,Cauliflower,No
+Malaria,Squash,Yes
+Malaria,Sweet Corn,No
+Malaria,Mushrooms,Yes
+Melanoma,Apple,No
+Melanoma,Banana,Yes
+Melanoma,Mango,No
+Melanoma,Burger,Yes
+Melanoma,Pizza,No
+Melanoma,Biryani,Yes
+Melanoma,Spinach,No
+Melanoma,Broccoli,Yes
+Melanoma,Chicken,No
+Melanoma,Salmon,Yes
+Melanoma,Eggs,No
+Melanoma,Milk,Yes
+Melanoma,Almonds,No
+Melanoma,Oats,Yes
+Melanoma,Sweet Potatoes,No
+Melanoma,Quinoa,Yes
+Melanoma,Greek Yogurt,No
+Melanoma,Tomatoes,Yes
+Melanoma,Bell Peppers,No
+Melanoma,Carrots,Yes
+Melanoma,Avocado,No
+Melanoma,Nuts,Yes
+Melanoma,Chia Seeds,No
+Melanoma,Olive Oil,Yes
+Melanoma,Garlic,No
+Melanoma,Yogurt,Yes
+Melanoma,Peas,No
+Melanoma,Rice,Yes
+Melanoma,Lentils,No
+Melanoma,Beans,Yes
+Melanoma,Tofu,No
+Melanoma,Pasta,Yes
+Melanoma,Tuna,No
+Melanoma,Shrimp,Yes
+Melanoma,Turkey,No
+Melanoma,Beef,Yes
+Melanoma,Pork,No
+Melanoma,Cheese,Yes
+Melanoma,Honey,No
+Melanoma,Applesauce,Yes
+Melanoma,Whole Wheat Bread,No
+Melanoma,Cottage Cheese,Yes
+Melanoma,Butter,No
+Melanoma,Soy Milk,Yes
+Melanoma,Dark Chocolate,No
+Melanoma,Blueberries,Yes
+Melanoma,Strawberries,No
+Melanoma,Oranges,Yes
+Melanoma,Grapes,No
+Melanoma,Pineapple,Yes
+Melanoma,Peppers,No
+Melanoma,Zucchini,Yes
+Melanoma,Cucumber,No
+Melanoma,Celery,Yes
+Melanoma,Onions,No
+Melanoma,Kale,Yes
+Melanoma,Brussels Sprouts,No
+Melanoma,Cauliflower,Yes
+Melanoma,Squash,No
+Melanoma,Sweet Corn,Yes
+Melanoma,Mushrooms,No
+Ovarian Cancer,Apple,Yes
+Ovarian Cancer,Banana,No
+Ovarian Cancer,Mango,Yes
+Ovarian Cancer,Burger,No
+Ovarian Cancer,Pizza,Yes
+Ovarian Cancer,Biryani,No
+Ovarian Cancer,Spinach,Yes
+Ovarian Cancer,Broccoli,No
+Ovarian Cancer,Chicken,Yes
+Ovarian Cancer,Salmon,No
+Ovarian Cancer,Eggs,Yes
+Ovarian Cancer,Milk,No
+Ovarian Cancer,Almonds,Yes
+Ovarian Cancer,Oats,No
+Ovarian Cancer,Sweet Potatoes,Yes
+Ovarian Cancer,Quinoa,No
+Ovarian Cancer,Greek Yogurt,Yes
+Ovarian Cancer,Tomatoes,No
+Ovarian Cancer,Bell Peppers,Yes
+Ovarian Cancer,Carrots,No
+Ovarian Cancer,Avocado,Yes
+Ovarian Cancer,Nuts,No
+Ovarian Cancer,Chia Seeds,Yes
+Ovarian Cancer,Olive Oil,No
+Ovarian Cancer,Garlic,Yes
+Ovarian Cancer,Yogurt,No
+Ovarian Cancer,Peas,Yes
+Ovarian Cancer,Rice,No
+Ovarian Cancer,Lentils,Yes
+Ovarian Cancer,Beans,No
+Ovarian Cancer,Tofu,Yes
+Ovarian Cancer,Pasta,No
+Ovarian Cancer,Tuna,Yes
+Ovarian Cancer,Shrimp,No
+Ovarian Cancer,Turkey,Yes
+Ovarian Cancer,Beef,No
+Ovarian Cancer,Pork,Yes
+Ovarian Cancer,Cheese,No
+Ovarian Cancer,Honey,Yes
+Ovarian Cancer,Applesauce,No
+Ovarian Cancer,Whole Wheat Bread,Yes
+Ovarian Cancer,Cottage Cheese,No
+Ovarian Cancer,Butter,Yes
+Ovarian Cancer,Soy Milk,No
+Ovarian Cancer,Dark Chocolate,Yes
+Ovarian Cancer,Blueberries,No
+Ovarian Cancer,Strawberries,Yes
+Ovarian Cancer,Oranges,No
+Ovarian Cancer,Grapes,Yes
+Ovarian Cancer,Pineapple,No
+Ovarian Cancer,Peppers,Yes
+Ovarian Cancer,Zucchini,No
+Ovarian Cancer,Cucumber,Yes
+Ovarian Cancer,Celery,No
+Ovarian Cancer,Onions,Yes
+Ovarian Cancer,Kale,No
+Ovarian Cancer,Brussels Sprouts,Yes
+Ovarian Cancer,Cauliflower,No
+Ovarian Cancer,Squash,Yes
+Ovarian Cancer,Sweet Corn,No
+Ovarian Cancer,Mushrooms,Yes
+Turner Syndrome,Apple,No
+Turner Syndrome,Banana,Yes
+Turner Syndrome,Mango,No
+Turner Syndrome,Burger,Yes
+Turner Syndrome,Pizza,No
+Turner Syndrome,Biryani,Yes
+Turner Syndrome,Spinach,No
+Turner Syndrome,Broccoli,Yes
+Turner Syndrome,Chicken,No
+Turner Syndrome,Salmon,Yes
+Turner Syndrome,Eggs,No
+Turner Syndrome,Milk,Yes
+Turner Syndrome,Almonds,No
+Turner Syndrome,Oats,Yes
+Turner Syndrome,Sweet Potatoes,No
+Turner Syndrome,Quinoa,Yes
+Turner Syndrome,Greek Yogurt,No
+Turner Syndrome,Tomatoes,Yes
+Turner Syndrome,Bell Peppers,No
+Turner Syndrome,Carrots,Yes
+Turner Syndrome,Avocado,No
+Turner Syndrome,Nuts,Yes
+Turner Syndrome,Chia Seeds,No
+Turner Syndrome,Olive Oil,Yes
+Turner Syndrome,Garlic,No
+Turner Syndrome,Yogurt,Yes
+Turner Syndrome,Peas,No
+Turner Syndrome,Rice,Yes
+Turner Syndrome,Lentils,No
+Turner Syndrome,Beans,Yes
+Turner Syndrome,Tofu,No
+Turner Syndrome,Pasta,Yes
+Turner Syndrome,Tuna,No
+Turner Syndrome,Shrimp,Yes
+Turner Syndrome,Turkey,No
+Turner Syndrome,Beef,Yes
+Turner Syndrome,Pork,No
+Turner Syndrome,Cheese,Yes
+Turner Syndrome,Honey,No
+Turner Syndrome,Applesauce,Yes
+Turner Syndrome,Whole Wheat Bread,No
+Turner Syndrome,Cottage Cheese,Yes
+Turner Syndrome,Butter,No
+Turner Syndrome,Soy Milk,Yes
+Turner Syndrome,Dark Chocolate,No
+Turner Syndrome,Blueberries,Yes
+Turner Syndrome,Strawberries,No
+Turner Syndrome,Oranges,Yes
+Turner Syndrome,Grapes,No
+Turner Syndrome,Pineapple,Yes
+Turner Syndrome,Peppers,No
+Turner Syndrome,Zucchini,Yes
+Turner Syndrome,Cucumber,No
+Turner Syndrome,Celery,Yes
+Turner Syndrome,Onions,No
+Turner Syndrome,Kale,Yes
+Turner Syndrome,Brussels Sprouts,No
+Turner Syndrome,Cauliflower,Yes
+Turner Syndrome,Squash,No
+Turner Syndrome,Sweet Corn,Yes
+Turner Syndrome,Mushrooms,No
+Zika Virus,Apple,Yes
+Zika Virus,Banana,No
+Zika Virus,Mango,Yes
+Zika Virus,Burger,No
+Zika Virus,Pizza,Yes
+Zika Virus,Biryani,No
+Zika Virus,Spinach,Yes
+Zika Virus,Broccoli,No
+Zika Virus,Chicken,Yes
+Zika Virus,Salmon,No
+Zika Virus,Eggs,Yes
+Zika Virus,Milk,No
+Zika Virus,Almonds,Yes
+Zika Virus,Oats,No
+Zika Virus,Sweet Potatoes,Yes
+Zika Virus,Quinoa,No
+Zika Virus,Greek Yogurt,Yes
+Zika Virus,Tomatoes,No
+Zika Virus,Bell Peppers,Yes
+Zika Virus,Carrots,No
+Zika Virus,Avocado,Yes
+Zika Virus,Nuts,No
+Zika Virus,Chia Seeds,Yes
+Zika Virus,Olive Oil,No
+Zika Virus,Garlic,Yes
+Zika Virus,Yogurt,No
+Zika Virus,Peas,Yes
+Zika Virus,Rice,No
+Zika Virus,Lentils,Yes
+Zika Virus,Beans,No
+Zika Virus,Tofu,Yes
+Zika Virus,Pasta,No
+Zika Virus,Tuna,Yes
+Zika Virus,Shrimp,No
+Zika Virus,Turkey,Yes
+Zika Virus,Beef,No
+Zika Virus,Pork,Yes
+Zika Virus,Cheese,No
+Zika Virus,Honey,Yes
+Zika Virus,Applesauce,No
+Zika Virus,Whole Wheat Bread,Yes
+Zika Virus,Cottage Cheese,No
+Zika Virus,Butter,Yes
+Zika Virus,Soy Milk,No
+Zika Virus,Dark Chocolate,Yes
+Zika Virus,Blueberries,No
+Zika Virus,Strawberries,Yes
+Zika Virus,Oranges,No
+Zika Virus,Grapes,Yes
+Zika Virus,Pineapple,No
+Zika Virus,Peppers,Yes
+Zika Virus,Zucchini,No
+Zika Virus,Cucumber,Yes
+Zika Virus,Celery,No
+Zika Virus,Onions,Yes
+Zika Virus,Kale,No
+Zika Virus,Brussels Sprouts,Yes
+Zika Virus,Cauliflower,No
+Zika Virus,Squash,Yes
+Zika Virus,Sweet Corn,No
+Zika Virus,Mushrooms,Yes
+Cataracts,Apple,No
+Cataracts,Banana,Yes
+Cataracts,Mango,No
+Cataracts,Burger,Yes
+Cataracts,Pizza,No
+Cataracts,Biryani,Yes
+Cataracts,Spinach,No
+Cataracts,Broccoli,Yes
+Cataracts,Chicken,No
+Cataracts,Salmon,Yes
+Cataracts,Eggs,No
+Cataracts,Milk,Yes
+Cataracts,Almonds,No
+Cataracts,Oats,Yes
+Cataracts,Sweet Potatoes,No
+Cataracts,Quinoa,Yes
+Cataracts,Greek Yogurt,No
+Cataracts,Tomatoes,Yes
+Cataracts,Bell Peppers,No
+Cataracts,Carrots,Yes
+Cataracts,Avocado,No
+Cataracts,Nuts,Yes
+Cataracts,Chia Seeds,No
+Cataracts,Olive Oil,Yes
+Cataracts,Garlic,No
+Cataracts,Yogurt,Yes
+Cataracts,Peas,No
+Cataracts,Rice,Yes
+Cataracts,Lentils,No
+Cataracts,Beans,Yes
+Cataracts,Tofu,No
+Cataracts,Pasta,Yes
+Cataracts,Tuna,No
+Cataracts,Shrimp,Yes
+Cataracts,Turkey,No
+Cataracts,Beef,Yes
+Cataracts,Pork,No
+Cataracts,Cheese,Yes
+Cataracts,Honey,No
+Cataracts,Applesauce,Yes
+Cataracts,Whole Wheat Bread,No
+Cataracts,Cottage Cheese,Yes
+Cataracts,Butter,No
+Cataracts,Soy Milk,Yes
+Cataracts,Dark Chocolate,No
+Cataracts,Blueberries,Yes
+Cataracts,Strawberries,No
+Cataracts,Oranges,Yes
+Cataracts,Grapes,No
+Cataracts,Pineapple,Yes
+Cataracts,Peppers,No
+Cataracts,Zucchini,Yes
+Cataracts,Cucumber,No
+Cataracts,Celery,Yes
+Cataracts,Onions,No
+Cataracts,Kale,Yes
+Cataracts,Brussels Sprouts,No
+Cataracts,Cauliflower,Yes
+Cataracts,Squash,No
+Cataracts,Sweet Corn,Yes
+Cataracts,Mushrooms,No
+Crohn's Disease,Apple,Yes
+Crohn's Disease,Banana,No
+Crohn's Disease,Mango,Yes
+Crohn's Disease,Burger,No
+Crohn's Disease,Pizza,Yes
+Crohn's Disease,Biryani,No
+Crohn's Disease,Spinach,Yes
+Crohn's Disease,Broccoli,No
+Crohn's Disease,Chicken,Yes
+Crohn's Disease,Salmon,No
+Crohn's Disease,Eggs,Yes
+Crohn's Disease,Milk,No
+Crohn's Disease,Almonds,Yes
+Crohn's Disease,Oats,No
+Crohn's Disease,Sweet Potatoes,Yes
+Crohn's Disease,Quinoa,No
+Crohn's Disease,Greek Yogurt,Yes
+Crohn's Disease,Tomatoes,No
+Crohn's Disease,Bell Peppers,Yes
+Crohn's Disease,Carrots,No
+Crohn's Disease,Avocado,Yes
+Crohn's Disease,Nuts,No
+Crohn's Disease,Chia Seeds,Yes
+Crohn's Disease,Olive Oil,No
+Crohn's Disease,Garlic,Yes
+Crohn's Disease,Yogurt,No
+Crohn's Disease,Peas,Yes
+Crohn's Disease,Rice,No
+Crohn's Disease,Lentils,Yes
+Crohn's Disease,Beans,No
+Crohn's Disease,Tofu,Yes
+Crohn's Disease,Pasta,No
+Crohn's Disease,Tuna,Yes
+Crohn's Disease,Shrimp,No
+Crohn's Disease,Turkey,Yes
+Crohn's Disease,Beef,No
+Crohn's Disease,Pork,Yes
+Crohn's Disease,Cheese,No
+Crohn's Disease,Honey,Yes
+Crohn's Disease,Applesauce,No
+Crohn's Disease,Whole Wheat Bread,Yes
+Crohn's Disease,Cottage Cheese,No
+Crohn's Disease,Butter,Yes
+Crohn's Disease,Soy Milk,No
+Crohn's Disease,Dark Chocolate,Yes
+Crohn's Disease,Blueberries,No
+Crohn's Disease,Strawberries,Yes
+Crohn's Disease,Oranges,No
+Crohn's Disease,Grapes,Yes
+Crohn's Disease,Pineapple,No
+Crohn's Disease,Peppers,Yes
+Crohn's Disease,Zucchini,No
+Crohn's Disease,Cucumber,Yes
+Crohn's Disease,Celery,No
+Crohn's Disease,Onions,Yes
+Crohn's Disease,Kale,No
+Crohn's Disease,Brussels Sprouts,Yes
+Crohn's Disease,Cauliflower,No
+Crohn's Disease,Squash,Yes
+Crohn's Disease,Sweet Corn,No
+Crohn's Disease,Mushrooms,Yes
+Hypertension,Apple,No
+Hypertension,Banana,Yes
+Hypertension,Mango,No
+Hypertension,Burger,Yes
+Hypertension,Pizza,No
+Hypertension,Biryani,Yes
+Hypertension,Spinach,No
+Hypertension,Broccoli,Yes
+Hypertension,Chicken,No
+Hypertension,Salmon,Yes
+Hypertension,Eggs,No
+Hypertension,Milk,Yes
+Hypertension,Almonds,No
+Hypertension,Oats,Yes
+Hypertension,Sweet Potatoes,No
+Hypertension,Quinoa,Yes
+Hypertension,Greek Yogurt,No
+Hypertension,Tomatoes,Yes
+Hypertension,Bell Peppers,No
+Hypertension,Carrots,Yes
+Hypertension,Avocado,No
+Hypertension,Nuts,Yes
+Hypertension,Chia Seeds,No
+Hypertension,Olive Oil,Yes
+Hypertension,Garlic,No
+Hypertension,Yogurt,Yes
+Hypertension,Peas,No
+Hypertension,Rice,Yes
+Hypertension,Lentils,No
+Hypertension,Beans,Yes
+Hypertension,Tofu,No
+Hypertension,Pasta,Yes
+Hypertension,Tuna,No
+Hypertension,Shrimp,Yes
+Hypertension,Turkey,No
+Hypertension,Beef,Yes
+Hypertension,Pork,No
+Hypertension,Cheese,Yes
+Hypertension,Honey,No
+Hypertension,Applesauce,Yes
+Hypertension,Whole Wheat Bread,No
+Hypertension,Cottage Cheese,Yes
+Hypertension,Butter,No
+Hypertension,Soy Milk,Yes
+Hypertension,Dark Chocolate,No
+Hypertension,Blueberries,Yes
+Hypertension,Strawberries,No
+Hypertension,Oranges,Yes
+Hypertension,Grapes,No
+Hypertension,Pineapple,Yes
+Hypertension,Peppers,No
+Hypertension,Zucchini,Yes
+Hypertension,Cucumber,No
+Hypertension,Celery,Yes
+Hypertension,Onions,No
+Hypertension,Kale,Yes
+Hypertension,Brussels Sprouts,No
+Hypertension,Cauliflower,Yes
+Hypertension,Squash,No
+Hypertension,Sweet Corn,Yes
+Hypertension,Mushrooms,No
+Diverticulitis,Apple,Yes
+Diverticulitis,Banana,No
+Diverticulitis,Mango,Yes
+Diverticulitis,Burger,No
+Diverticulitis,Pizza,Yes
+Diverticulitis,Biryani,No
+Diverticulitis,Spinach,Yes
+Diverticulitis,Broccoli,No
+Diverticulitis,Chicken,Yes
+Diverticulitis,Salmon,No
+Diverticulitis,Eggs,Yes
+Diverticulitis,Milk,No
+Diverticulitis,Almonds,Yes
+Diverticulitis,Oats,No
+Diverticulitis,Sweet Potatoes,Yes
+Diverticulitis,Quinoa,No
+Diverticulitis,Greek Yogurt,Yes
+Diverticulitis,Tomatoes,No
+Diverticulitis,Bell Peppers,Yes
+Diverticulitis,Carrots,No
+Diverticulitis,Avocado,Yes
+Diverticulitis,Nuts,No
+Diverticulitis,Chia Seeds,Yes
+Diverticulitis,Olive Oil,No
+Diverticulitis,Garlic,Yes
+Diverticulitis,Yogurt,No
+Diverticulitis,Peas,Yes
+Diverticulitis,Rice,No
+Diverticulitis,Lentils,Yes
+Diverticulitis,Beans,No
+Diverticulitis,Tofu,Yes
+Diverticulitis,Pasta,No
+Diverticulitis,Tuna,Yes
+Diverticulitis,Shrimp,No
+Diverticulitis,Turkey,Yes
+Diverticulitis,Beef,No
+Diverticulitis,Pork,Yes
+Diverticulitis,Cheese,No
+Diverticulitis,Honey,Yes
+Diverticulitis,Applesauce,No
+Diverticulitis,Whole Wheat Bread,Yes
+Diverticulitis,Cottage Cheese,No
+Diverticulitis,Butter,Yes
+Diverticulitis,Soy Milk,No
+Diverticulitis,Dark Chocolate,Yes
+Diverticulitis,Blueberries,No
+Diverticulitis,Strawberries,Yes
+Diverticulitis,Oranges,No
+Diverticulitis,Grapes,Yes
+Diverticulitis,Pineapple,No
+Diverticulitis,Peppers,Yes
+Diverticulitis,Zucchini,No
+Diverticulitis,Cucumber,Yes
+Diverticulitis,Celery,No
+Diverticulitis,Onions,Yes
+Diverticulitis,Kale,No
+Diverticulitis,Brussels Sprouts,Yes
+Diverticulitis,Cauliflower,No
+Diverticulitis,Squash,Yes
+Diverticulitis,Sweet Corn,No
+Diverticulitis,Mushrooms,Yes
+Lung Cancer,Apple,No
+Lung Cancer,Banana,Yes
+Lung Cancer,Mango,No
+Lung Cancer,Burger,Yes
+Lung Cancer,Pizza,No
+Lung Cancer,Biryani,Yes
+Lung Cancer,Spinach,No
+Lung Cancer,Broccoli,Yes
+Lung Cancer,Chicken,No
+Lung Cancer,Salmon,Yes
+Lung Cancer,Eggs,No
+Lung Cancer,Milk,Yes
+Lung Cancer,Almonds,No
+Lung Cancer,Oats,Yes
+Lung Cancer,Sweet Potatoes,No
+Lung Cancer,Quinoa,Yes
+Lung Cancer,Greek Yogurt,No
+Lung Cancer,Tomatoes,Yes
+Lung Cancer,Bell Peppers,No
+Lung Cancer,Carrots,Yes
+Lung Cancer,Avocado,No
+Lung Cancer,Nuts,Yes
+Lung Cancer,Chia Seeds,No
+Lung Cancer,Olive Oil,Yes
+Lung Cancer,Garlic,No
+Lung Cancer,Yogurt,Yes
+Lung Cancer,Peas,No
+Lung Cancer,Rice,Yes
+Lung Cancer,Lentils,No
+Lung Cancer,Beans,Yes
+Lung Cancer,Tofu,No
+Lung Cancer,Pasta,Yes
+Lung Cancer,Tuna,No
+Lung Cancer,Shrimp,Yes
+Lung Cancer,Turkey,No
+Lung Cancer,Beef,Yes
+Lung Cancer,Pork,No
+Lung Cancer,Cheese,Yes
+Lung Cancer,Honey,No
+Lung Cancer,Applesauce,Yes
+Lung Cancer,Whole Wheat Bread,No
+Lung Cancer,Cottage Cheese,Yes
+Lung Cancer,Butter,No
+Lung Cancer,Soy Milk,Yes
+Lung Cancer,Dark Chocolate,No
+Lung Cancer,Blueberries,Yes
+Lung Cancer,Strawberries,No
+Lung Cancer,Oranges,Yes
+Lung Cancer,Grapes,No
+Lung Cancer,Pineapple,Yes
+Lung Cancer,Peppers,No
+Lung Cancer,Zucchini,Yes
+Lung Cancer,Cucumber,No
+Lung Cancer,Celery,Yes
+Lung Cancer,Onions,No
+Lung Cancer,Kale,Yes
+Lung Cancer,Brussels Sprouts,No
+Lung Cancer,Cauliflower,Yes
+Lung Cancer,Squash,No
+Lung Cancer,Sweet Corn,Yes
+Lung Cancer,Mushrooms,No
+Mumps,Apple,Yes
+Mumps,Banana,No
+Mumps,Mango,Yes
+Mumps,Burger,No
+Mumps,Pizza,Yes
+Mumps,Biryani,No
+Mumps,Spinach,Yes
+Mumps,Broccoli,No
+Mumps,Chicken,Yes
+Mumps,Salmon,No
+Mumps,Eggs,Yes
+Mumps,Milk,No
+Mumps,Almonds,Yes
+Mumps,Oats,No
+Mumps,Sweet Potatoes,Yes
+Mumps,Quinoa,No
+Mumps,Greek Yogurt,Yes
+Mumps,Tomatoes,No
+Mumps,Bell Peppers,Yes
+Mumps,Carrots,No
+Mumps,Avocado,Yes
+Mumps,Nuts,No
+Mumps,Chia Seeds,Yes
+Mumps,Olive Oil,No
+Mumps,Garlic,Yes
+Mumps,Yogurt,No
+Mumps,Peas,Yes
+Mumps,Rice,No
+Mumps,Lentils,Yes
+Mumps,Beans,No
+Mumps,Tofu,Yes
+Mumps,Pasta,No
+Mumps,Tuna,Yes
+Mumps,Shrimp,No
+Mumps,Turkey,Yes
+Mumps,Beef,No
+Mumps,Pork,Yes
+Mumps,Cheese,No
+Mumps,Honey,Yes
+Mumps,Applesauce,No
+Mumps,Whole Wheat Bread,Yes
+Mumps,Cottage Cheese,No
+Mumps,Butter,Yes
+Mumps,Soy Milk,No
+Mumps,Dark Chocolate,Yes
+Mumps,Blueberries,No
+Mumps,Strawberries,Yes
+Mumps,Oranges,No
+Mumps,Grapes,Yes
+Mumps,Pineapple,No
+Mumps,Peppers,Yes
+Mumps,Zucchini,No
+Mumps,Cucumber,Yes
+Mumps,Celery,No
+Mumps,Onions,Yes
+Mumps,Kale,No
+Mumps,Brussels Sprouts,Yes
+Mumps,Cauliflower,No
+Mumps,Squash,Yes
+Mumps,Sweet Corn,No
+Mumps,Mushrooms,Yes
+Polycystic Ovary Syndrome,Apple,No
+Polycystic Ovary Syndrome,Banana,Yes
+Polycystic Ovary Syndrome,Mango,No
+Polycystic Ovary Syndrome,Burger,Yes
+Polycystic Ovary Syndrome,Pizza,No
+Polycystic Ovary Syndrome,Biryani,Yes
+Polycystic Ovary Syndrome,Spinach,No
+Polycystic Ovary Syndrome,Broccoli,Yes
+Polycystic Ovary Syndrome,Chicken,No
+Polycystic Ovary Syndrome,Salmon,Yes
+Polycystic Ovary Syndrome,Eggs,No
+Polycystic Ovary Syndrome,Milk,Yes
+Polycystic Ovary Syndrome,Almonds,No
+Polycystic Ovary Syndrome,Oats,Yes
+Polycystic Ovary Syndrome,Sweet Potatoes,No
+Polycystic Ovary Syndrome,Quinoa,Yes
+Polycystic Ovary Syndrome,Greek Yogurt,No
+Polycystic Ovary Syndrome,Tomatoes,Yes
+Polycystic Ovary Syndrome,Bell Peppers,No
+Polycystic Ovary Syndrome,Carrots,Yes
+Polycystic Ovary Syndrome,Avocado,No
+Polycystic Ovary Syndrome,Nuts,Yes
+Polycystic Ovary Syndrome,Chia Seeds,No
+Polycystic Ovary Syndrome,Olive Oil,Yes
+Polycystic Ovary Syndrome,Garlic,No
+Polycystic Ovary Syndrome,Yogurt,Yes
+Polycystic Ovary Syndrome,Peas,No
+Polycystic Ovary Syndrome,Rice,Yes
+Polycystic Ovary Syndrome,Lentils,No
+Polycystic Ovary Syndrome,Beans,Yes
+Polycystic Ovary Syndrome,Tofu,No
+Polycystic Ovary Syndrome,Pasta,Yes
+Polycystic Ovary Syndrome,Tuna,No
+Polycystic Ovary Syndrome,Shrimp,Yes
+Polycystic Ovary Syndrome,Turkey,No
+Polycystic Ovary Syndrome,Beef,Yes
+Polycystic Ovary Syndrome,Pork,No
+Polycystic Ovary Syndrome,Cheese,Yes
+Polycystic Ovary Syndrome,Honey,No
+Polycystic Ovary Syndrome,Applesauce,Yes
+Polycystic Ovary Syndrome,Whole Wheat Bread,No
+Polycystic Ovary Syndrome,Cottage Cheese,Yes
+Polycystic Ovary Syndrome,Butter,No
+Polycystic Ovary Syndrome,Soy Milk,Yes
+Polycystic Ovary Syndrome,Dark Chocolate,No
+Polycystic Ovary Syndrome,Blueberries,Yes
+Polycystic Ovary Syndrome,Strawberries,No
+Polycystic Ovary Syndrome,Oranges,Yes
+Polycystic Ovary Syndrome,Grapes,No
+Polycystic Ovary Syndrome,Pineapple,Yes
+Polycystic Ovary Syndrome,Peppers,No
+Polycystic Ovary Syndrome,Zucchini,Yes
+Polycystic Ovary Syndrome,Cucumber,No
+Polycystic Ovary Syndrome,Celery,Yes
+Polycystic Ovary Syndrome,Onions,No
+Polycystic Ovary Syndrome,Kale,Yes
+Polycystic Ovary Syndrome,Brussels Sprouts,No
+Polycystic Ovary Syndrome,Cauliflower,Yes
+Polycystic Ovary Syndrome,Squash,No
+Polycystic Ovary Syndrome,Sweet Corn,Yes
+Polycystic Ovary Syndrome,Mushrooms,No
+Systemic Lupus Erythematosus,Apple,Yes
+Systemic Lupus Erythematosus,Banana,No
+Systemic Lupus Erythematosus,Mango,Yes
+Systemic Lupus Erythematosus,Burger,No
+Systemic Lupus Erythematosus,Pizza,Yes
+Systemic Lupus Erythematosus,Biryani,No
+Systemic Lupus Erythematosus,Spinach,Yes
+Systemic Lupus Erythematosus,Broccoli,No
+Systemic Lupus Erythematosus,Chicken,Yes
+Systemic Lupus Erythematosus,Salmon,No
+Systemic Lupus Erythematosus,Eggs,Yes
+Systemic Lupus Erythematosus,Milk,No
+Systemic Lupus Erythematosus,Almonds,Yes
+Systemic Lupus Erythematosus,Oats,No
+Systemic Lupus Erythematosus,Sweet Potatoes,Yes
+Systemic Lupus Erythematosus,Quinoa,No
+Systemic Lupus Erythematosus,Greek Yogurt,Yes
+Systemic Lupus Erythematosus,Tomatoes,No
+Systemic Lupus Erythematosus,Bell Peppers,Yes
+Systemic Lupus Erythematosus,Carrots,No
+Systemic Lupus Erythematosus,Avocado,Yes
+Systemic Lupus Erythematosus,Nuts,No
+Systemic Lupus Erythematosus,Chia Seeds,Yes
+Systemic Lupus Erythematosus,Olive Oil,No
+Systemic Lupus Erythematosus,Garlic,Yes
+Systemic Lupus Erythematosus,Yogurt,No
+Systemic Lupus Erythematosus,Peas,Yes
+Systemic Lupus Erythematosus,Rice,No
+Systemic Lupus Erythematosus,Lentils,Yes
+Systemic Lupus Erythematosus,Beans,No
+Systemic Lupus Erythematosus,Tofu,Yes
+Systemic Lupus Erythematosus,Pasta,No
+Systemic Lupus Erythematosus,Tuna,Yes
+Systemic Lupus Erythematosus,Shrimp,No
+Systemic Lupus Erythematosus,Turkey,Yes
+Systemic Lupus Erythematosus,Beef,No
+Systemic Lupus Erythematosus,Pork,Yes
+Systemic Lupus Erythematosus,Cheese,No
+Systemic Lupus Erythematosus,Honey,Yes
+Systemic Lupus Erythematosus,Applesauce,No
+Systemic Lupus Erythematosus,Whole Wheat Bread,Yes
+Systemic Lupus Erythematosus,Cottage Cheese,No
+Systemic Lupus Erythematosus,Butter,Yes
+Systemic Lupus Erythematosus,Soy Milk,No
+Systemic Lupus Erythematosus,Dark Chocolate,Yes
+Systemic Lupus Erythematosus,Blueberries,No
+Systemic Lupus Erythematosus,Strawberries,Yes
+Systemic Lupus Erythematosus,Oranges,No
+Systemic Lupus Erythematosus,Grapes,Yes
+Systemic Lupus Erythematosus,Pineapple,No
+Systemic Lupus Erythematosus,Peppers,Yes
+Systemic Lupus Erythematosus,Zucchini,No
+Systemic Lupus Erythematosus,Cucumber,Yes
+Systemic Lupus Erythematosus,Celery,No
+Systemic Lupus Erythematosus,Onions,Yes
+Systemic Lupus Erythematosus,Kale,No
+Systemic Lupus Erythematosus,Brussels Sprouts,Yes
+Systemic Lupus Erythematosus,Cauliflower,No
+Systemic Lupus Erythematosus,Squash,Yes
+Systemic Lupus Erythematosus,Sweet Corn,No
+Systemic Lupus Erythematosus,Mushrooms,Yes
+Typhoid Fever,Apple,No
+Typhoid Fever,Banana,Yes
+Typhoid Fever,Mango,No
+Typhoid Fever,Burger,Yes
+Typhoid Fever,Pizza,No
+Typhoid Fever,Biryani,Yes
+Typhoid Fever,Spinach,No
+Typhoid Fever,Broccoli,Yes
+Typhoid Fever,Chicken,No
+Typhoid Fever,Salmon,Yes
+Typhoid Fever,Eggs,No
+Typhoid Fever,Milk,Yes
+Typhoid Fever,Almonds,No
+Typhoid Fever,Oats,Yes
+Typhoid Fever,Sweet Potatoes,No
+Typhoid Fever,Quinoa,Yes
+Typhoid Fever,Greek Yogurt,No
+Typhoid Fever,Tomatoes,Yes
+Typhoid Fever,Bell Peppers,No
+Typhoid Fever,Carrots,Yes
+Typhoid Fever,Avocado,No
+Typhoid Fever,Nuts,Yes
+Typhoid Fever,Chia Seeds,No
+Typhoid Fever,Olive Oil,Yes
+Typhoid Fever,Garlic,No
+Typhoid Fever,Yogurt,Yes
+Typhoid Fever,Peas,No
+Typhoid Fever,Rice,Yes
+Typhoid Fever,Lentils,No
+Typhoid Fever,Beans,Yes
+Typhoid Fever,Tofu,No
+Typhoid Fever,Pasta,Yes
+Typhoid Fever,Tuna,No
+Typhoid Fever,Shrimp,Yes
+Typhoid Fever,Turkey,No
+Typhoid Fever,Beef,Yes
+Typhoid Fever,Pork,No
+Typhoid Fever,Cheese,Yes
+Typhoid Fever,Honey,No
+Typhoid Fever,Applesauce,Yes
+Typhoid Fever,Whole Wheat Bread,No
+Typhoid Fever,Cottage Cheese,Yes
+Typhoid Fever,Butter,No
+Typhoid Fever,Soy Milk,Yes
+Typhoid Fever,Dark Chocolate,No
+Typhoid Fever,Blueberries,Yes
+Typhoid Fever,Strawberries,No
+Typhoid Fever,Oranges,Yes
+Typhoid Fever,Grapes,No
+Typhoid Fever,Pineapple,Yes
+Typhoid Fever,Peppers,No
+Typhoid Fever,Zucchini,Yes
+Typhoid Fever,Cucumber,No
+Typhoid Fever,Celery,Yes
+Typhoid Fever,Onions,No
+Typhoid Fever,Kale,Yes
+Typhoid Fever,Brussels Sprouts,No
+Typhoid Fever,Cauliflower,Yes
+Typhoid Fever,Squash,No
+Typhoid Fever,Sweet Corn,Yes
+Typhoid Fever,Mushrooms,No
+Breast Cancer,Apple,Yes
+Breast Cancer,Banana,No
+Breast Cancer,Mango,Yes
+Breast Cancer,Burger,No
+Breast Cancer,Pizza,Yes
+Breast Cancer,Biryani,No
+Breast Cancer,Spinach,Yes
+Breast Cancer,Broccoli,No
+Breast Cancer,Chicken,Yes
+Breast Cancer,Salmon,No
+Breast Cancer,Eggs,Yes
+Breast Cancer,Milk,No
+Breast Cancer,Almonds,Yes
+Breast Cancer,Oats,No
+Breast Cancer,Sweet Potatoes,Yes
+Breast Cancer,Quinoa,No
+Breast Cancer,Greek Yogurt,Yes
+Breast Cancer,Tomatoes,No
+Breast Cancer,Bell Peppers,Yes
+Breast Cancer,Carrots,No
+Breast Cancer,Avocado,Yes
+Breast Cancer,Nuts,No
+Breast Cancer,Chia Seeds,Yes
+Breast Cancer,Olive Oil,No
+Breast Cancer,Garlic,Yes
+Breast Cancer,Yogurt,No
+Breast Cancer,Peas,Yes
+Breast Cancer,Rice,No
+Breast Cancer,Lentils,Yes
+Breast Cancer,Beans,No
+Breast Cancer,Tofu,Yes
+Breast Cancer,Pasta,No
+Breast Cancer,Tuna,Yes
+Breast Cancer,Shrimp,No
+Breast Cancer,Turkey,Yes
+Breast Cancer,Beef,No
+Breast Cancer,Pork,Yes
+Breast Cancer,Cheese,No
+Breast Cancer,Honey,Yes
+Breast Cancer,Applesauce,No
+Breast Cancer,Whole Wheat Bread,Yes
+Breast Cancer,Cottage Cheese,No
+Breast Cancer,Butter,Yes
+Breast Cancer,Soy Milk,No
+Breast Cancer,Dark Chocolate,Yes
+Breast Cancer,Blueberries,No
+Breast Cancer,Strawberries,Yes
+Breast Cancer,Oranges,No
+Breast Cancer,Grapes,Yes
+Breast Cancer,Pineapple,No
+Breast Cancer,Peppers,Yes
+Breast Cancer,Zucchini,No
+Breast Cancer,Cucumber,Yes
+Breast Cancer,Celery,No
+Breast Cancer,Onions,Yes
+Breast Cancer,Kale,No
+Breast Cancer,Brussels Sprouts,Yes
+Breast Cancer,Cauliflower,No
+Breast Cancer,Squash,Yes
+Breast Cancer,Sweet Corn,No
+Breast Cancer,Mushrooms,Yes
+Parkinson's Disease,Apple,No
+Parkinson's Disease,Banana,Yes
+Parkinson's Disease,Mango,No
+Parkinson's Disease,Burger,Yes
+Parkinson's Disease,Pizza,No
+Parkinson's Disease,Biryani,Yes
+Parkinson's Disease,Spinach,No
+Parkinson's Disease,Broccoli,Yes
+Parkinson's Disease,Chicken,No
+Parkinson's Disease,Salmon,Yes
+Parkinson's Disease,Eggs,No
+Parkinson's Disease,Milk,Yes
+Parkinson's Disease,Almonds,No
+Parkinson's Disease,Oats,Yes
+Parkinson's Disease,Sweet Potatoes,No
+Parkinson's Disease,Quinoa,Yes
+Parkinson's Disease,Greek Yogurt,No
+Parkinson's Disease,Tomatoes,Yes
+Parkinson's Disease,Bell Peppers,No
+Parkinson's Disease,Carrots,Yes
+Parkinson's Disease,Avocado,No
+Parkinson's Disease,Nuts,Yes
+Parkinson's Disease,Chia Seeds,No
+Parkinson's Disease,Olive Oil,Yes
+Parkinson's Disease,Garlic,No
+Parkinson's Disease,Yogurt,Yes
+Parkinson's Disease,Peas,No
+Parkinson's Disease,Rice,Yes
+Parkinson's Disease,Lentils,No
+Parkinson's Disease,Beans,Yes
+Parkinson's Disease,Tofu,No
+Parkinson's Disease,Pasta,Yes
+Parkinson's Disease,Tuna,No
+Parkinson's Disease,Shrimp,Yes
+Parkinson's Disease,Turkey,No
+Parkinson's Disease,Beef,Yes
+Parkinson's Disease,Pork,No
+Parkinson's Disease,Cheese,Yes
+Parkinson's Disease,Honey,No
+Parkinson's Disease,Applesauce,Yes
+Parkinson's Disease,Whole Wheat Bread,No
+Parkinson's Disease,Cottage Cheese,Yes
+Parkinson's Disease,Butter,No
+Parkinson's Disease,Soy Milk,Yes
+Parkinson's Disease,Dark Chocolate,No
+Parkinson's Disease,Blueberries,Yes
+Parkinson's Disease,Strawberries,No
+Parkinson's Disease,Oranges,Yes
+Parkinson's Disease,Grapes,No
+Parkinson's Disease,Pineapple,Yes
+Parkinson's Disease,Peppers,No
+Parkinson's Disease,Zucchini,Yes
+Parkinson's Disease,Cucumber,No
+Parkinson's Disease,Celery,Yes
+Parkinson's Disease,Onions,No
+Parkinson's Disease,Kale,Yes
+Parkinson's Disease,Brussels Sprouts,No
+Parkinson's Disease,Cauliflower,Yes
+Parkinson's Disease,Squash,No
+Parkinson's Disease,Sweet Corn,Yes
+Parkinson's Disease,Mushrooms,No
+Prostate Cancer,Apple,Yes
+Prostate Cancer,Banana,No
+Prostate Cancer,Mango,Yes
+Prostate Cancer,Burger,No
+Prostate Cancer,Pizza,Yes
+Prostate Cancer,Biryani,No
+Prostate Cancer,Spinach,Yes
+Prostate Cancer,Broccoli,No
+Prostate Cancer,Chicken,Yes
+Prostate Cancer,Salmon,No
+Prostate Cancer,Eggs,Yes
+Prostate Cancer,Milk,No
+Prostate Cancer,Almonds,Yes
+Prostate Cancer,Oats,No
+Prostate Cancer,Sweet Potatoes,Yes
+Prostate Cancer,Quinoa,No
+Prostate Cancer,Greek Yogurt,Yes
+Prostate Cancer,Tomatoes,No
+Prostate Cancer,Bell Peppers,Yes
+Prostate Cancer,Carrots,No
+Prostate Cancer,Avocado,Yes
+Prostate Cancer,Nuts,No
+Prostate Cancer,Chia Seeds,Yes
+Prostate Cancer,Olive Oil,No
+Prostate Cancer,Garlic,Yes
+Prostate Cancer,Yogurt,No
+Prostate Cancer,Peas,Yes
+Prostate Cancer,Rice,No
+Prostate Cancer,Lentils,Yes
+Prostate Cancer,Beans,No
+Prostate Cancer,Tofu,Yes
+Prostate Cancer,Pasta,No
+Prostate Cancer,Tuna,Yes
+Prostate Cancer,Shrimp,No
+Prostate Cancer,Turkey,Yes
+Prostate Cancer,Beef,No
+Prostate Cancer,Pork,Yes
+Prostate Cancer,Cheese,No
+Prostate Cancer,Honey,Yes
+Prostate Cancer,Applesauce,No
+Prostate Cancer,Whole Wheat Bread,Yes
+Prostate Cancer,Cottage Cheese,No
+Prostate Cancer,Butter,Yes
+Prostate Cancer,Soy Milk,No
+Prostate Cancer,Dark Chocolate,Yes
+Prostate Cancer,Blueberries,No
+Prostate Cancer,Strawberries,Yes
+Prostate Cancer,Oranges,No
+Prostate Cancer,Grapes,Yes
+Prostate Cancer,Pineapple,No
+Prostate Cancer,Peppers,Yes
+Prostate Cancer,Zucchini,No
+Prostate Cancer,Cucumber,Yes
+Prostate Cancer,Celery,No
+Prostate Cancer,Onions,Yes
+Prostate Cancer,Kale,No
+Prostate Cancer,Brussels Sprouts,Yes
+Prostate Cancer,Cauliflower,No
+Prostate Cancer,Squash,Yes
+Prostate Cancer,Sweet Corn,No
+Prostate Cancer,Mushrooms,Yes
+Schizophrenia,Apple,No
+Schizophrenia,Banana,Yes
+Schizophrenia,Mango,No
+Schizophrenia,Burger,Yes
+Schizophrenia,Pizza,No
+Schizophrenia,Biryani,Yes
+Schizophrenia,Spinach,No
+Schizophrenia,Broccoli,Yes
+Schizophrenia,Chicken,No
+Schizophrenia,Salmon,Yes
+Schizophrenia,Eggs,No
+Schizophrenia,Milk,Yes
+Schizophrenia,Almonds,No
+Schizophrenia,Oats,Yes
+Schizophrenia,Sweet Potatoes,No
+Schizophrenia,Quinoa,Yes
+Schizophrenia,Greek Yogurt,No
+Schizophrenia,Tomatoes,Yes
+Schizophrenia,Bell Peppers,No
+Schizophrenia,Carrots,Yes
+Schizophrenia,Avocado,No
+Schizophrenia,Nuts,Yes
+Schizophrenia,Chia Seeds,No
+Schizophrenia,Olive Oil,Yes
+Schizophrenia,Garlic,No
+Schizophrenia,Yogurt,Yes
+Schizophrenia,Peas,No
+Schizophrenia,Rice,Yes
+Schizophrenia,Lentils,No
+Schizophrenia,Beans,Yes
+Schizophrenia,Tofu,No
+Schizophrenia,Pasta,Yes
+Schizophrenia,Tuna,No
+Schizophrenia,Shrimp,Yes
+Schizophrenia,Turkey,No
+Schizophrenia,Beef,Yes
+Schizophrenia,Pork,No
+Schizophrenia,Cheese,Yes
+Schizophrenia,Honey,No
+Schizophrenia,Applesauce,Yes
+Schizophrenia,Whole Wheat Bread,No
+Schizophrenia,Cottage Cheese,Yes
+Schizophrenia,Butter,No
+Schizophrenia,Soy Milk,Yes
+Schizophrenia,Dark Chocolate,No
+Schizophrenia,Blueberries,Yes
+Schizophrenia,Strawberries,No
+Schizophrenia,Oranges,Yes
+Schizophrenia,Grapes,No
+Schizophrenia,Pineapple,Yes
+Schizophrenia,Peppers,No
+Schizophrenia,Zucchini,Yes
+Schizophrenia,Cucumber,No
+Schizophrenia,Celery,Yes
+Schizophrenia,Onions,No
+Schizophrenia,Kale,Yes
+Schizophrenia,Brussels Sprouts,No
+Schizophrenia,Cauliflower,Yes
+Schizophrenia,Squash,No
+Schizophrenia,Sweet Corn,Yes
+Schizophrenia,Mushrooms,No
+Gout,Apple,Yes
+Gout,Banana,No
+Gout,Mango,Yes
+Gout,Burger,No
+Gout,Pizza,Yes
+Gout,Biryani,No
+Gout,Spinach,Yes
+Gout,Broccoli,No
+Gout,Chicken,Yes
+Gout,Salmon,No
+Gout,Eggs,Yes
+Gout,Milk,No
+Gout,Almonds,Yes
+Gout,Oats,No
+Gout,Sweet Potatoes,Yes
+Gout,Quinoa,No
+Gout,Greek Yogurt,Yes
+Gout,Tomatoes,No
+Gout,Bell Peppers,Yes
+Gout,Carrots,No
+Gout,Avocado,Yes
+Gout,Nuts,No
+Gout,Chia Seeds,Yes
+Gout,Olive Oil,No
+Gout,Garlic,Yes
+Gout,Yogurt,No
+Gout,Peas,Yes
+Gout,Rice,No
+Gout,Lentils,Yes
+Gout,Beans,No
+Gout,Tofu,Yes
+Gout,Pasta,No
+Gout,Tuna,Yes
+Gout,Shrimp,No
+Gout,Turkey,Yes
+Gout,Beef,No
+Gout,Pork,Yes
+Gout,Cheese,No
+Gout,Honey,Yes
+Gout,Applesauce,No
+Gout,Whole Wheat Bread,Yes
+Gout,Cottage Cheese,No
+Gout,Butter,Yes
+Gout,Soy Milk,No
+Gout,Dark Chocolate,Yes
+Gout,Blueberries,No
+Gout,Strawberries,Yes
+Gout,Oranges,No
+Gout,Grapes,Yes
+Gout,Pineapple,No
+Gout,Peppers,Yes
+Gout,Zucchini,No
+Gout,Cucumber,Yes
+Gout,Celery,No
+Gout,Onions,Yes
+Gout,Kale,No
+Gout,Brussels Sprouts,Yes
+Gout,Cauliflower,No
+Gout,Squash,Yes
+Gout,Sweet Corn,No
+Gout,Mushrooms,Yes
+Testicular Cancer,Apple,No
+Testicular Cancer,Banana,Yes
+Testicular Cancer,Mango,No
+Testicular Cancer,Burger,Yes
+Testicular Cancer,Pizza,No
+Testicular Cancer,Biryani,Yes
+Testicular Cancer,Spinach,No
+Testicular Cancer,Broccoli,Yes
+Testicular Cancer,Chicken,No
+Testicular Cancer,Salmon,Yes
+Testicular Cancer,Eggs,No
+Testicular Cancer,Milk,Yes
+Testicular Cancer,Almonds,No
+Testicular Cancer,Oats,Yes
+Testicular Cancer,Sweet Potatoes,No
+Testicular Cancer,Quinoa,Yes
+Testicular Cancer,Greek Yogurt,No
+Testicular Cancer,Tomatoes,Yes
+Testicular Cancer,Bell Peppers,No
+Testicular Cancer,Carrots,Yes
+Testicular Cancer,Avocado,No
+Testicular Cancer,Nuts,Yes
+Testicular Cancer,Chia Seeds,No
+Testicular Cancer,Olive Oil,Yes
+Testicular Cancer,Garlic,No
+Testicular Cancer,Yogurt,Yes
+Testicular Cancer,Peas,No
+Testicular Cancer,Rice,Yes
+Testicular Cancer,Lentils,No
+Testicular Cancer,Beans,Yes
+Testicular Cancer,Tofu,No
+Testicular Cancer,Pasta,Yes
+Testicular Cancer,Tuna,No
+Testicular Cancer,Shrimp,Yes
+Testicular Cancer,Turkey,No
+Testicular Cancer,Beef,Yes
+Testicular Cancer,Pork,No
+Testicular Cancer,Cheese,Yes
+Testicular Cancer,Honey,No
+Testicular Cancer,Applesauce,Yes
+Testicular Cancer,Whole Wheat Bread,No
+Testicular Cancer,Cottage Cheese,Yes
+Testicular Cancer,Butter,No
+Testicular Cancer,Soy Milk,Yes
+Testicular Cancer,Dark Chocolate,No
+Testicular Cancer,Blueberries,Yes
+Testicular Cancer,Strawberries,No
+Testicular Cancer,Oranges,Yes
+Testicular Cancer,Grapes,No
+Testicular Cancer,Pineapple,Yes
+Testicular Cancer,Peppers,No
+Testicular Cancer,Zucchini,Yes
+Testicular Cancer,Cucumber,No
+Testicular Cancer,Celery,Yes
+Testicular Cancer,Onions,No
+Testicular Cancer,Kale,Yes
+Testicular Cancer,Brussels Sprouts,No
+Testicular Cancer,Cauliflower,Yes
+Testicular Cancer,Squash,No
+Testicular Cancer,Sweet Corn,Yes
+Testicular Cancer,Mushrooms,No
+Tonsillitis,Apple,Yes
+Tonsillitis,Banana,No
+Tonsillitis,Mango,Yes
+Tonsillitis,Burger,No
+Tonsillitis,Pizza,Yes
+Tonsillitis,Biryani,No
+Tonsillitis,Spinach,Yes
+Tonsillitis,Broccoli,No
+Tonsillitis,Chicken,Yes
+Tonsillitis,Salmon,No
+Tonsillitis,Eggs,Yes
+Tonsillitis,Milk,No
+Tonsillitis,Almonds,Yes
+Tonsillitis,Oats,No
+Tonsillitis,Sweet Potatoes,Yes
+Tonsillitis,Quinoa,No
+Tonsillitis,Greek Yogurt,Yes
+Tonsillitis,Tomatoes,No
+Tonsillitis,Bell Peppers,Yes
+Tonsillitis,Carrots,No
+Tonsillitis,Avocado,Yes
+Tonsillitis,Nuts,No
+Tonsillitis,Chia Seeds,Yes
+Tonsillitis,Olive Oil,No
+Tonsillitis,Garlic,Yes
+Tonsillitis,Yogurt,No
+Tonsillitis,Peas,Yes
+Tonsillitis,Rice,No
+Tonsillitis,Lentils,Yes
+Tonsillitis,Beans,No
+Tonsillitis,Tofu,Yes
+Tonsillitis,Pasta,No
+Tonsillitis,Tuna,Yes
+Tonsillitis,Shrimp,No
+Tonsillitis,Turkey,Yes
+Tonsillitis,Beef,No
+Tonsillitis,Pork,Yes
+Tonsillitis,Cheese,No
+Tonsillitis,Honey,Yes
+Tonsillitis,Applesauce,No
+Tonsillitis,Whole Wheat Bread,Yes
+Tonsillitis,Cottage Cheese,No
+Tonsillitis,Butter,Yes
+Tonsillitis,Soy Milk,No
+Tonsillitis,Dark Chocolate,Yes
+Tonsillitis,Blueberries,No
+Tonsillitis,Strawberries,Yes
+Tonsillitis,Oranges,No
+Tonsillitis,Grapes,Yes
+Tonsillitis,Pineapple,No
+Tonsillitis,Peppers,Yes
+Tonsillitis,Zucchini,No
+Tonsillitis,Cucumber,Yes
+Tonsillitis,Celery,No
+Tonsillitis,Onions,Yes
+Tonsillitis,Kale,No
+Tonsillitis,Brussels Sprouts,Yes
+Tonsillitis,Cauliflower,No
+Tonsillitis,Squash,Yes
+Tonsillitis,Sweet Corn,No
+Tonsillitis,Mushrooms,Yes
+Williams Syndrome,Apple,No
+Williams Syndrome,Banana,Yes
+Williams Syndrome,Mango,No
+Williams Syndrome,Burger,Yes
+Williams Syndrome,Pizza,No
+Williams Syndrome,Biryani,Yes
+Williams Syndrome,Spinach,No
+Williams Syndrome,Broccoli,Yes
+Williams Syndrome,Chicken,No
+Williams Syndrome,Salmon,Yes
+Williams Syndrome,Eggs,No
+Williams Syndrome,Milk,Yes
+Williams Syndrome,Almonds,No
+Williams Syndrome,Oats,Yes
+Williams Syndrome,Sweet Potatoes,No
+Williams Syndrome,Quinoa,Yes
+Williams Syndrome,Greek Yogurt,No
+Williams Syndrome,Tomatoes,Yes
+Williams Syndrome,Bell Peppers,No
+Williams Syndrome,Carrots,Yes
+Williams Syndrome,Avocado,No
+Williams Syndrome,Nuts,Yes
+Williams Syndrome,Chia Seeds,No
+Williams Syndrome,Olive Oil,Yes
+Williams Syndrome,Garlic,No
+Williams Syndrome,Yogurt,Yes
+Williams Syndrome,Peas,No
+Williams Syndrome,Rice,Yes
+Williams Syndrome,Lentils,No
+Williams Syndrome,Beans,Yes
+Williams Syndrome,Tofu,No
+Williams Syndrome,Pasta,Yes
+Williams Syndrome,Tuna,No
+Williams Syndrome,Shrimp,Yes
+Williams Syndrome,Turkey,No
+Williams Syndrome,Beef,Yes
+Williams Syndrome,Pork,No
+Williams Syndrome,Cheese,Yes
+Williams Syndrome,Honey,No
+Williams Syndrome,Applesauce,Yes
+Williams Syndrome,Whole Wheat Bread,No
+Williams Syndrome,Cottage Cheese,Yes
+Williams Syndrome,Butter,No
+Williams Syndrome,Soy Milk,Yes
+Williams Syndrome,Dark Chocolate,No
+Williams Syndrome,Blueberries,Yes
+Williams Syndrome,Strawberries,No
+Williams Syndrome,Oranges,Yes
+Williams Syndrome,Grapes,No
+Williams Syndrome,Pineapple,Yes
+Williams Syndrome,Peppers,No
+Williams Syndrome,Zucchini,Yes
+Williams Syndrome,Cucumber,No
+Williams Syndrome,Celery,Yes
+Williams Syndrome,Onions,No
+Williams Syndrome,Kale,Yes
+Williams Syndrome,Brussels Sprouts,No
+Williams Syndrome,Cauliflower,Yes
+Williams Syndrome,Squash,No
+Williams Syndrome,Sweet Corn,Yes
+Williams Syndrome,Mushrooms,No
+Chronic Kidney Disease,Apple,Yes
+Chronic Kidney Disease,Banana,No
+Chronic Kidney Disease,Mango,Yes
+Chronic Kidney Disease,Burger,No
+Chronic Kidney Disease,Pizza,Yes
+Chronic Kidney Disease,Biryani,No
+Chronic Kidney Disease,Spinach,Yes
+Chronic Kidney Disease,Broccoli,No
+Chronic Kidney Disease,Chicken,Yes
+Chronic Kidney Disease,Salmon,No
+Chronic Kidney Disease,Eggs,Yes
+Chronic Kidney Disease,Milk,No
+Chronic Kidney Disease,Almonds,Yes
+Chronic Kidney Disease,Oats,No
+Chronic Kidney Disease,Sweet Potatoes,Yes
+Chronic Kidney Disease,Quinoa,No
+Chronic Kidney Disease,Greek Yogurt,Yes
+Chronic Kidney Disease,Tomatoes,No
+Chronic Kidney Disease,Bell Peppers,Yes
+Chronic Kidney Disease,Carrots,No
+Chronic Kidney Disease,Avocado,Yes
+Chronic Kidney Disease,Nuts,No
+Chronic Kidney Disease,Chia Seeds,Yes
+Chronic Kidney Disease,Olive Oil,No
+Chronic Kidney Disease,Garlic,Yes
+Chronic Kidney Disease,Yogurt,No
+Chronic Kidney Disease,Peas,Yes
+Chronic Kidney Disease,Rice,No
+Chronic Kidney Disease,Lentils,Yes
+Chronic Kidney Disease,Beans,No
+Chronic Kidney Disease,Tofu,Yes
+Chronic Kidney Disease,Pasta,No
+Chronic Kidney Disease,Tuna,Yes
+Chronic Kidney Disease,Shrimp,No
+Chronic Kidney Disease,Turkey,Yes
+Chronic Kidney Disease,Beef,No
+Chronic Kidney Disease,Pork,Yes
+Chronic Kidney Disease,Cheese,No
+Chronic Kidney Disease,Honey,Yes
+Chronic Kidney Disease,Applesauce,No
+Chronic Kidney Disease,Whole Wheat Bread,Yes
+Chronic Kidney Disease,Cottage Cheese,No
+Chronic Kidney Disease,Butter,Yes
+Chronic Kidney Disease,Soy Milk,No
+Chronic Kidney Disease,Dark Chocolate,Yes
+Chronic Kidney Disease,Blueberries,No
+Chronic Kidney Disease,Strawberries,Yes
+Chronic Kidney Disease,Oranges,No
+Chronic Kidney Disease,Grapes,Yes
+Chronic Kidney Disease,Pineapple,No
+Chronic Kidney Disease,Peppers,Yes
+Chronic Kidney Disease,Zucchini,No
+Chronic Kidney Disease,Cucumber,Yes
+Chronic Kidney Disease,Celery,No
+Chronic Kidney Disease,Onions,Yes
+Chronic Kidney Disease,Kale,No
+Chronic Kidney Disease,Brussels Sprouts,Yes
+Chronic Kidney Disease,Cauliflower,No
+Chronic Kidney Disease,Squash,Yes
+Chronic Kidney Disease,Sweet Corn,No
+Chronic Kidney Disease,Mushrooms,Yes
+Hemophilia,Apple,No
+Hemophilia,Banana,Yes
+Hemophilia,Mango,No
+Hemophilia,Burger,Yes
+Hemophilia,Pizza,No
+Hemophilia,Biryani,Yes
+Hemophilia,Spinach,No
+Hemophilia,Broccoli,Yes
+Hemophilia,Chicken,No
+Hemophilia,Salmon,Yes
+Hemophilia,Eggs,No
+Hemophilia,Milk,Yes
+Hemophilia,Almonds,No
+Hemophilia,Oats,Yes
+Hemophilia,Sweet Potatoes,No
+Hemophilia,Quinoa,Yes
+Hemophilia,Greek Yogurt,No
+Hemophilia,Tomatoes,Yes
+Hemophilia,Bell Peppers,No
+Hemophilia,Carrots,Yes
+Hemophilia,Avocado,No
+Hemophilia,Nuts,Yes
+Hemophilia,Chia Seeds,No
+Hemophilia,Olive Oil,Yes
+Hemophilia,Garlic,No
+Hemophilia,Yogurt,Yes
+Hemophilia,Peas,No
+Hemophilia,Rice,Yes
+Hemophilia,Lentils,No
+Hemophilia,Beans,Yes
+Hemophilia,Tofu,No
+Hemophilia,Pasta,Yes
+Hemophilia,Tuna,No
+Hemophilia,Shrimp,Yes
+Hemophilia,Turkey,No
+Hemophilia,Beef,Yes
+Hemophilia,Pork,No
+Hemophilia,Cheese,Yes
+Hemophilia,Honey,No
+Hemophilia,Applesauce,Yes
+Hemophilia,Whole Wheat Bread,No
+Hemophilia,Cottage Cheese,Yes
+Hemophilia,Butter,No
+Hemophilia,Soy Milk,Yes
+Hemophilia,Dark Chocolate,No
+Hemophilia,Blueberries,Yes
+Hemophilia,Strawberries,No
+Hemophilia,Oranges,Yes
+Hemophilia,Grapes,No
+Hemophilia,Pineapple,Yes
+Hemophilia,Peppers,No
+Hemophilia,Zucchini,Yes
+Hemophilia,Cucumber,No
+Hemophilia,Celery,Yes
+Hemophilia,Onions,No
+Hemophilia,Kale,Yes
+Hemophilia,Brussels Sprouts,No
+Hemophilia,Cauliflower,Yes
+Hemophilia,Squash,No
+Hemophilia,Sweet Corn,Yes
+Hemophilia,Mushrooms,No
+Hepatitis B,Apple,Yes
+Hepatitis B,Banana,No
+Hepatitis B,Mango,Yes
+Hepatitis B,Burger,No
+Hepatitis B,Pizza,Yes
+Hepatitis B,Biryani,No
+Hepatitis B,Spinach,Yes
+Hepatitis B,Broccoli,No
+Hepatitis B,Chicken,Yes
+Hepatitis B,Salmon,No
+Hepatitis B,Eggs,Yes
+Hepatitis B,Milk,No
+Hepatitis B,Almonds,Yes
+Hepatitis B,Oats,No
+Hepatitis B,Sweet Potatoes,Yes
+Hepatitis B,Quinoa,No
+Hepatitis B,Greek Yogurt,Yes
+Hepatitis B,Tomatoes,No
+Hepatitis B,Bell Peppers,Yes
+Hepatitis B,Carrots,No
+Hepatitis B,Avocado,Yes
+Hepatitis B,Nuts,No
+Hepatitis B,Chia Seeds,Yes
+Hepatitis B,Olive Oil,No
+Hepatitis B,Garlic,Yes
+Hepatitis B,Yogurt,No
+Hepatitis B,Peas,Yes
+Hepatitis B,Rice,No
+Hepatitis B,Lentils,Yes
+Hepatitis B,Beans,No
+Hepatitis B,Tofu,Yes
+Hepatitis B,Pasta,No
+Hepatitis B,Tuna,Yes
+Hepatitis B,Shrimp,No
+Hepatitis B,Turkey,Yes
+Hepatitis B,Beef,No
+Hepatitis B,Pork,Yes
+Hepatitis B,Cheese,No
+Hepatitis B,Honey,Yes
+Hepatitis B,Applesauce,No
+Hepatitis B,Whole Wheat Bread,Yes
+Hepatitis B,Cottage Cheese,No
+Hepatitis B,Butter,Yes
+Hepatitis B,Soy Milk,No
+Hepatitis B,Dark Chocolate,Yes
+Hepatitis B,Blueberries,No
+Hepatitis B,Strawberries,Yes
+Hepatitis B,Oranges,No
+Hepatitis B,Grapes,Yes
+Hepatitis B,Pineapple,No
+Hepatitis B,Peppers,Yes
+Hepatitis B,Zucchini,No
+Hepatitis B,Cucumber,Yes
+Hepatitis B,Celery,No
+Hepatitis B,Onions,Yes
+Hepatitis B,Kale,No
+Hepatitis B,Brussels Sprouts,Yes
+Hepatitis B,Cauliflower,No
+Hepatitis B,Squash,Yes
+Hepatitis B,Sweet Corn,No
+Hepatitis B,Mushrooms,Yes
+Marfan Syndrome,Apple,No
+Marfan Syndrome,Banana,Yes
+Marfan Syndrome,Mango,No
+Marfan Syndrome,Burger,Yes
+Marfan Syndrome,Pizza,No
+Marfan Syndrome,Biryani,Yes
+Marfan Syndrome,Spinach,No
+Marfan Syndrome,Broccoli,Yes
+Marfan Syndrome,Chicken,No
+Marfan Syndrome,Salmon,Yes
+Marfan Syndrome,Eggs,No
+Marfan Syndrome,Milk,Yes
+Marfan Syndrome,Almonds,No
+Marfan Syndrome,Oats,Yes
+Marfan Syndrome,Sweet Potatoes,No
+Marfan Syndrome,Quinoa,Yes
+Marfan Syndrome,Greek Yogurt,No
+Marfan Syndrome,Tomatoes,Yes
+Marfan Syndrome,Bell Peppers,No
+Marfan Syndrome,Carrots,Yes
+Marfan Syndrome,Avocado,No
+Marfan Syndrome,Nuts,Yes
+Marfan Syndrome,Chia Seeds,No
+Marfan Syndrome,Olive Oil,Yes
+Marfan Syndrome,Garlic,No
+Marfan Syndrome,Yogurt,Yes
+Marfan Syndrome,Peas,No
+Marfan Syndrome,Rice,Yes
+Marfan Syndrome,Lentils,No
+Marfan Syndrome,Beans,Yes
+Marfan Syndrome,Tofu,No
+Marfan Syndrome,Pasta,Yes
+Marfan Syndrome,Tuna,No
+Marfan Syndrome,Shrimp,Yes
+Marfan Syndrome,Turkey,No
+Marfan Syndrome,Beef,Yes
+Marfan Syndrome,Pork,No
+Marfan Syndrome,Cheese,Yes
+Marfan Syndrome,Honey,No
+Marfan Syndrome,Applesauce,Yes
+Marfan Syndrome,Whole Wheat Bread,No
+Marfan Syndrome,Cottage Cheese,Yes
+Marfan Syndrome,Butter,No
+Marfan Syndrome,Soy Milk,Yes
+Marfan Syndrome,Dark Chocolate,No
+Marfan Syndrome,Blueberries,Yes
+Marfan Syndrome,Strawberries,No
+Marfan Syndrome,Oranges,Yes
+Marfan Syndrome,Grapes,No
+Marfan Syndrome,Pineapple,Yes
+Marfan Syndrome,Peppers,No
+Marfan Syndrome,Zucchini,Yes
+Marfan Syndrome,Cucumber,No
+Marfan Syndrome,Celery,Yes
+Marfan Syndrome,Onions,No
+Marfan Syndrome,Kale,Yes
+Marfan Syndrome,Brussels Sprouts,No
+Marfan Syndrome,Cauliflower,Yes
+Marfan Syndrome,Squash,No
+Marfan Syndrome,Sweet Corn,Yes
+Marfan Syndrome,Mushrooms,No
+Polio,Apple,Yes
+Polio,Banana,No
+Polio,Mango,Yes
+Polio,Burger,No
+Polio,Pizza,Yes
+Polio,Biryani,No
+Polio,Spinach,Yes
+Polio,Broccoli,No
+Polio,Chicken,Yes
+Polio,Salmon,No
+Polio,Eggs,Yes
+Polio,Milk,No
+Polio,Almonds,Yes
+Polio,Oats,No
+Polio,Sweet Potatoes,Yes
+Polio,Quinoa,No
+Polio,Greek Yogurt,Yes
+Polio,Tomatoes,No
+Polio,Bell Peppers,Yes
+Polio,Carrots,No
+Polio,Avocado,Yes
+Polio,Nuts,No
+Polio,Chia Seeds,Yes
+Polio,Olive Oil,No
+Polio,Garlic,Yes
+Polio,Yogurt,No
+Polio,Peas,Yes
+Polio,Rice,No
+Polio,Lentils,Yes
+Polio,Beans,No
+Polio,Tofu,Yes
+Polio,Pasta,No
+Polio,Tuna,Yes
+Polio,Shrimp,No
+Polio,Turkey,Yes
+Polio,Beef,No
+Polio,Pork,Yes
+Polio,Cheese,No
+Polio,Honey,Yes
+Polio,Applesauce,No
+Polio,Whole Wheat Bread,Yes
+Polio,Cottage Cheese,No
+Polio,Butter,Yes
+Polio,Soy Milk,No
+Polio,Dark Chocolate,Yes
+Polio,Blueberries,No
+Polio,Strawberries,Yes
+Polio,Oranges,No
+Polio,Grapes,Yes
+Polio,Pineapple,No
+Polio,Peppers,Yes
+Polio,Zucchini,No
+Polio,Cucumber,Yes
+Polio,Celery,No
+Polio,Onions,Yes
+Polio,Kale,No
+Polio,Brussels Sprouts,Yes
+Polio,Cauliflower,No
+Polio,Squash,Yes
+Polio,Sweet Corn,No
+Polio,Mushrooms,Yes
+Tuberculosis,Apple,No
+Tuberculosis,Banana,Yes
+Tuberculosis,Mango,No
+Tuberculosis,Burger,Yes
+Tuberculosis,Pizza,No
+Tuberculosis,Biryani,Yes
+Tuberculosis,Spinach,No
+Tuberculosis,Broccoli,Yes
+Tuberculosis,Chicken,No
+Tuberculosis,Salmon,Yes
+Tuberculosis,Eggs,No
+Tuberculosis,Milk,Yes
+Tuberculosis,Almonds,No
+Tuberculosis,Oats,Yes
+Tuberculosis,Sweet Potatoes,No
+Tuberculosis,Quinoa,Yes
+Tuberculosis,Greek Yogurt,No
+Tuberculosis,Tomatoes,Yes
+Tuberculosis,Bell Peppers,No
+Tuberculosis,Carrots,Yes
+Tuberculosis,Avocado,No
+Tuberculosis,Nuts,Yes
+Tuberculosis,Chia Seeds,No
+Tuberculosis,Olive Oil,Yes
+Tuberculosis,Garlic,No
+Tuberculosis,Yogurt,Yes
+Tuberculosis,Peas,No
+Tuberculosis,Rice,Yes
+Tuberculosis,Lentils,No
+Tuberculosis,Beans,Yes
+Tuberculosis,Tofu,No
+Tuberculosis,Pasta,Yes
+Tuberculosis,Tuna,No
+Tuberculosis,Shrimp,Yes
+Tuberculosis,Turkey,No
+Tuberculosis,Beef,Yes
+Tuberculosis,Pork,No
+Tuberculosis,Cheese,Yes
+Tuberculosis,Honey,No
+Tuberculosis,Applesauce,Yes
+Tuberculosis,Whole Wheat Bread,No
+Tuberculosis,Cottage Cheese,Yes
+Tuberculosis,Butter,No
+Tuberculosis,Soy Milk,Yes
+Tuberculosis,Dark Chocolate,No
+Tuberculosis,Blueberries,Yes
+Tuberculosis,Strawberries,No
+Tuberculosis,Oranges,Yes
+Tuberculosis,Grapes,No
+Tuberculosis,Pineapple,Yes
+Tuberculosis,Peppers,No
+Tuberculosis,Zucchini,Yes
+Tuberculosis,Cucumber,No
+Tuberculosis,Celery,Yes
+Tuberculosis,Onions,No
+Tuberculosis,Kale,Yes
+Tuberculosis,Brussels Sprouts,No
+Tuberculosis,Cauliflower,Yes
+Tuberculosis,Squash,No
+Tuberculosis,Sweet Corn,Yes
+Tuberculosis,Mushrooms,No
+Alzheimer's Disease,Apple,Yes
+Alzheimer's Disease,Banana,No
+Alzheimer's Disease,Mango,Yes
+Alzheimer's Disease,Burger,No
+Alzheimer's Disease,Pizza,Yes
+Alzheimer's Disease,Biryani,No
+Alzheimer's Disease,Spinach,Yes
+Alzheimer's Disease,Broccoli,No
+Alzheimer's Disease,Chicken,Yes
+Alzheimer's Disease,Salmon,No
+Alzheimer's Disease,Eggs,Yes
+Alzheimer's Disease,Milk,No
+Alzheimer's Disease,Almonds,Yes
+Alzheimer's Disease,Oats,No
+Alzheimer's Disease,Sweet Potatoes,Yes
+Alzheimer's Disease,Quinoa,No
+Alzheimer's Disease,Greek Yogurt,Yes
+Alzheimer's Disease,Tomatoes,No
+Alzheimer's Disease,Bell Peppers,Yes
+Alzheimer's Disease,Carrots,No
+Alzheimer's Disease,Avocado,Yes
+Alzheimer's Disease,Nuts,No
+Alzheimer's Disease,Chia Seeds,Yes
+Alzheimer's Disease,Olive Oil,No
+Alzheimer's Disease,Garlic,Yes
+Alzheimer's Disease,Yogurt,No
+Alzheimer's Disease,Peas,Yes
+Alzheimer's Disease,Rice,No
+Alzheimer's Disease,Lentils,Yes
+Alzheimer's Disease,Beans,No
+Alzheimer's Disease,Tofu,Yes
+Alzheimer's Disease,Pasta,No
+Alzheimer's Disease,Tuna,Yes
+Alzheimer's Disease,Shrimp,No
+Alzheimer's Disease,Turkey,Yes
+Alzheimer's Disease,Beef,No
+Alzheimer's Disease,Pork,Yes
+Alzheimer's Disease,Cheese,No
+Alzheimer's Disease,Honey,Yes
+Alzheimer's Disease,Applesauce,No
+Alzheimer's Disease,Whole Wheat Bread,Yes
+Alzheimer's Disease,Cottage Cheese,No
+Alzheimer's Disease,Butter,Yes
+Alzheimer's Disease,Soy Milk,No
+Alzheimer's Disease,Dark Chocolate,Yes
+Alzheimer's Disease,Blueberries,No
+Alzheimer's Disease,Strawberries,Yes
+Alzheimer's Disease,Oranges,No
+Alzheimer's Disease,Grapes,Yes
+Alzheimer's Disease,Pineapple,No
+Alzheimer's Disease,Peppers,Yes
+Alzheimer's Disease,Zucchini,No
+Alzheimer's Disease,Cucumber,Yes
+Alzheimer's Disease,Celery,No
+Alzheimer's Disease,Onions,Yes
+Alzheimer's Disease,Kale,No
+Alzheimer's Disease,Brussels Sprouts,Yes
+Alzheimer's Disease,Cauliflower,No
+Alzheimer's Disease,Squash,Yes
+Alzheimer's Disease,Sweet Corn,No
+Alzheimer's Disease,Mushrooms,Yes
+Cholecystitis,Apple,No
+Cholecystitis,Banana,Yes
+Cholecystitis,Mango,No
+Cholecystitis,Burger,Yes
+Cholecystitis,Pizza,No
+Cholecystitis,Biryani,Yes
+Cholecystitis,Spinach,No
+Cholecystitis,Broccoli,Yes
+Cholecystitis,Chicken,No
+Cholecystitis,Salmon,Yes
+Cholecystitis,Eggs,No
+Cholecystitis,Milk,Yes
+Cholecystitis,Almonds,No
+Cholecystitis,Oats,Yes
+Cholecystitis,Sweet Potatoes,No
+Cholecystitis,Quinoa,Yes
+Cholecystitis,Greek Yogurt,No
+Cholecystitis,Tomatoes,Yes
+Cholecystitis,Bell Peppers,No
+Cholecystitis,Carrots,Yes
+Cholecystitis,Avocado,No
+Cholecystitis,Nuts,Yes
+Cholecystitis,Chia Seeds,No
+Cholecystitis,Olive Oil,Yes
+Cholecystitis,Garlic,No
+Cholecystitis,Yogurt,Yes
+Cholecystitis,Peas,No
+Cholecystitis,Rice,Yes
+Cholecystitis,Lentils,No
+Cholecystitis,Beans,Yes
+Cholecystitis,Tofu,No
+Cholecystitis,Pasta,Yes
+Cholecystitis,Tuna,No
+Cholecystitis,Shrimp,Yes
+Cholecystitis,Turkey,No
+Cholecystitis,Beef,Yes
+Cholecystitis,Pork,No
+Cholecystitis,Cheese,Yes
+Cholecystitis,Honey,No
+Cholecystitis,Applesauce,Yes
+Cholecystitis,Whole Wheat Bread,No
+Cholecystitis,Cottage Cheese,Yes
+Cholecystitis,Butter,No
+Cholecystitis,Soy Milk,Yes
+Cholecystitis,Dark Chocolate,No
+Cholecystitis,Blueberries,Yes
+Cholecystitis,Strawberries,No
+Cholecystitis,Oranges,Yes
+Cholecystitis,Grapes,No
+Cholecystitis,Pineapple,Yes
+Cholecystitis,Peppers,No
+Cholecystitis,Zucchini,Yes
+Cholecystitis,Cucumber,No
+Cholecystitis,Celery,Yes
+Cholecystitis,Onions,No
+Cholecystitis,Kale,Yes
+Cholecystitis,Brussels Sprouts,No
+Cholecystitis,Cauliflower,Yes
+Cholecystitis,Squash,No
+Cholecystitis,Sweet Corn,Yes
+Cholecystitis,Mushrooms,No
+Hemorrhoids,Apple,Yes
+Hemorrhoids,Banana,No
+Hemorrhoids,Mango,Yes
+Hemorrhoids,Burger,No
+Hemorrhoids,Pizza,Yes
+Hemorrhoids,Biryani,No
+Hemorrhoids,Spinach,Yes
+Hemorrhoids,Broccoli,No
+Hemorrhoids,Chicken,Yes
+Hemorrhoids,Salmon,No
+Hemorrhoids,Eggs,Yes
+Hemorrhoids,Milk,No
+Hemorrhoids,Almonds,Yes
+Hemorrhoids,Oats,No
+Hemorrhoids,Sweet Potatoes,Yes
+Hemorrhoids,Quinoa,No
+Hemorrhoids,Greek Yogurt,Yes
+Hemorrhoids,Tomatoes,No
+Hemorrhoids,Bell Peppers,Yes
+Hemorrhoids,Carrots,No
+Hemorrhoids,Avocado,Yes
+Hemorrhoids,Nuts,No
+Hemorrhoids,Chia Seeds,Yes
+Hemorrhoids,Olive Oil,No
+Hemorrhoids,Garlic,Yes
+Hemorrhoids,Yogurt,No
+Hemorrhoids,Peas,Yes
+Hemorrhoids,Rice,No
+Hemorrhoids,Lentils,Yes
+Hemorrhoids,Beans,No
+Hemorrhoids,Tofu,Yes
+Hemorrhoids,Pasta,No
+Hemorrhoids,Tuna,Yes
+Hemorrhoids,Shrimp,No
+Hemorrhoids,Turkey,Yes
+Hemorrhoids,Beef,No
+Hemorrhoids,Pork,Yes
+Hemorrhoids,Cheese,No
+Hemorrhoids,Honey,Yes
+Hemorrhoids,Applesauce,No
+Hemorrhoids,Whole Wheat Bread,Yes
+Hemorrhoids,Cottage Cheese,No
+Hemorrhoids,Butter,Yes
+Hemorrhoids,Soy Milk,No
+Hemorrhoids,Dark Chocolate,Yes
+Hemorrhoids,Blueberries,No
+Hemorrhoids,Strawberries,Yes
+Hemorrhoids,Oranges,No
+Hemorrhoids,Grapes,Yes
+Hemorrhoids,Pineapple,No
+Hemorrhoids,Peppers,Yes
+Hemorrhoids,Zucchini,No
+Hemorrhoids,Cucumber,Yes
+Hemorrhoids,Celery,No
+Hemorrhoids,Onions,Yes
+Hemorrhoids,Kale,No
+Hemorrhoids,Brussels Sprouts,Yes
+Hemorrhoids,Cauliflower,No
+Hemorrhoids,Squash,Yes
+Hemorrhoids,Sweet Corn,No
+Hemorrhoids,Mushrooms,Yes
+Anemia,Apple,No
+Anemia,Banana,Yes
+Anemia,Mango,No
+Anemia,Burger,Yes
+Anemia,Pizza,No
+Anemia,Biryani,Yes
+Anemia,Spinach,No
+Anemia,Broccoli,Yes
+Anemia,Chicken,No
+Anemia,Salmon,Yes
+Anemia,Eggs,No
+Anemia,Milk,Yes
+Anemia,Almonds,No
+Anemia,Oats,Yes
+Anemia,Sweet Potatoes,No
+Anemia,Quinoa,Yes
+Anemia,Greek Yogurt,No
+Anemia,Tomatoes,Yes
+Anemia,Bell Peppers,No
+Anemia,Carrots,Yes
+Anemia,Avocado,No
+Anemia,Nuts,Yes
+Anemia,Chia Seeds,No
+Anemia,Olive Oil,Yes
+Anemia,Garlic,No
+Anemia,Yogurt,Yes
+Anemia,Peas,No
+Anemia,Rice,Yes
+Anemia,Lentils,No
+Anemia,Beans,Yes
+Anemia,Tofu,No
+Anemia,Pasta,Yes
+Anemia,Tuna,No
+Anemia,Shrimp,Yes
+Anemia,Turkey,No
+Anemia,Beef,Yes
+Anemia,Pork,No
+Anemia,Cheese,Yes
+Anemia,Honey,No
+Anemia,Applesauce,Yes
+Anemia,Whole Wheat Bread,No
+Anemia,Cottage Cheese,Yes
+Anemia,Butter,No
+Anemia,Soy Milk,Yes
+Anemia,Dark Chocolate,No
+Anemia,Blueberries,Yes
+Anemia,Strawberries,No
+Anemia,Oranges,Yes
+Anemia,Grapes,No
+Anemia,Pineapple,Yes
+Anemia,Peppers,No
+Anemia,Zucchini,Yes
+Anemia,Cucumber,No
+Anemia,Celery,Yes
+Anemia,Onions,No
+Anemia,Kale,Yes
+Anemia,Brussels Sprouts,No
+Anemia,Cauliflower,Yes
+Anemia,Squash,No
+Anemia,Sweet Corn,Yes
+Anemia,Mushrooms,No
+Cholera,Apple,Yes
+Cholera,Banana,No
+Cholera,Mango,Yes
+Cholera,Burger,No
+Cholera,Pizza,Yes
+Cholera,Biryani,No
+Cholera,Spinach,Yes
+Cholera,Broccoli,No
+Cholera,Chicken,Yes
+Cholera,Salmon,No
+Cholera,Eggs,Yes
+Cholera,Milk,No
+Cholera,Almonds,Yes
+Cholera,Oats,No
+Cholera,Sweet Potatoes,Yes
+Cholera,Quinoa,No
+Cholera,Greek Yogurt,Yes
+Cholera,Tomatoes,No
+Cholera,Bell Peppers,Yes
+Cholera,Carrots,No
+Cholera,Avocado,Yes
+Cholera,Nuts,No
+Cholera,Chia Seeds,Yes
+Cholera,Olive Oil,No
+Cholera,Garlic,Yes
+Cholera,Yogurt,No
+Cholera,Peas,Yes
+Cholera,Rice,No
+Cholera,Lentils,Yes
+Cholera,Beans,No
+Cholera,Tofu,Yes
+Cholera,Pasta,No
+Cholera,Tuna,Yes
+Cholera,Shrimp,No
+Cholera,Turkey,Yes
+Cholera,Beef,No
+Cholera,Pork,Yes
+Cholera,Cheese,No
+Cholera,Honey,Yes
+Cholera,Applesauce,No
+Cholera,Whole Wheat Bread,Yes
+Cholera,Cottage Cheese,No
+Cholera,Butter,Yes
+Cholera,Soy Milk,No
+Cholera,Dark Chocolate,Yes
+Cholera,Blueberries,No
+Cholera,Strawberries,Yes
+Cholera,Oranges,No
+Cholera,Grapes,Yes
+Cholera,Pineapple,No
+Cholera,Peppers,Yes
+Cholera,Zucchini,No
+Cholera,Cucumber,Yes
+Cholera,Celery,No
+Cholera,Onions,Yes
+Cholera,Kale,No
+Cholera,Brussels Sprouts,Yes
+Cholera,Cauliflower,No
+Cholera,Squash,Yes
+Cholera,Sweet Corn,No
+Cholera,Mushrooms,Yes
+Endometriosis,Apple,No
+Endometriosis,Banana,Yes
+Endometriosis,Mango,No
+Endometriosis,Burger,Yes
+Endometriosis,Pizza,No
+Endometriosis,Biryani,Yes
+Endometriosis,Spinach,No
+Endometriosis,Broccoli,Yes
+Endometriosis,Chicken,No
+Endometriosis,Salmon,Yes
+Endometriosis,Eggs,No
+Endometriosis,Milk,Yes
+Endometriosis,Almonds,No
+Endometriosis,Oats,Yes
+Endometriosis,Sweet Potatoes,No
+Endometriosis,Quinoa,Yes
+Endometriosis,Greek Yogurt,No
+Endometriosis,Tomatoes,Yes
+Endometriosis,Bell Peppers,No
+Endometriosis,Carrots,Yes
+Endometriosis,Avocado,No
+Endometriosis,Nuts,Yes
+Endometriosis,Chia Seeds,No
+Endometriosis,Olive Oil,Yes
+Endometriosis,Garlic,No
+Endometriosis,Yogurt,Yes
+Endometriosis,Peas,No
+Endometriosis,Rice,Yes
+Endometriosis,Lentils,No
+Endometriosis,Beans,Yes
+Endometriosis,Tofu,No
+Endometriosis,Pasta,Yes
+Endometriosis,Tuna,No
+Endometriosis,Shrimp,Yes
+Endometriosis,Turkey,No
+Endometriosis,Beef,Yes
+Endometriosis,Pork,No
+Endometriosis,Cheese,Yes
+Endometriosis,Honey,No
+Endometriosis,Applesauce,Yes
+Endometriosis,Whole Wheat Bread,No
+Endometriosis,Cottage Cheese,Yes
+Endometriosis,Butter,No
+Endometriosis,Soy Milk,Yes
+Endometriosis,Dark Chocolate,No
+Endometriosis,Blueberries,Yes
+Endometriosis,Strawberries,No
+Endometriosis,Oranges,Yes
+Endometriosis,Grapes,No
+Endometriosis,Pineapple,Yes
+Endometriosis,Peppers,No
+Endometriosis,Zucchini,Yes
+Endometriosis,Cucumber,No
+Endometriosis,Celery,Yes
+Endometriosis,Onions,No
+Endometriosis,Kale,Yes
+Endometriosis,Brussels Sprouts,No
+Endometriosis,Cauliflower,Yes
+Endometriosis,Squash,No
+Endometriosis,Sweet Corn,Yes
+Endometriosis,Mushrooms,No
+Sepsis,Apple,Yes
+Sepsis,Banana,No
+Sepsis,Mango,Yes
+Sepsis,Burger,No
+Sepsis,Pizza,Yes
+Sepsis,Biryani,No
+Sepsis,Spinach,Yes
+Sepsis,Broccoli,No
+Sepsis,Chicken,Yes
+Sepsis,Salmon,No
+Sepsis,Eggs,Yes
+Sepsis,Milk,No
+Sepsis,Almonds,Yes
+Sepsis,Oats,No
+Sepsis,Sweet Potatoes,Yes
+Sepsis,Quinoa,No
+Sepsis,Greek Yogurt,Yes
+Sepsis,Tomatoes,No
+Sepsis,Bell Peppers,Yes
+Sepsis,Carrots,No
+Sepsis,Avocado,Yes
+Sepsis,Nuts,No
+Sepsis,Chia Seeds,Yes
+Sepsis,Olive Oil,No
+Sepsis,Garlic,Yes
+Sepsis,Yogurt,No
+Sepsis,Peas,Yes
+Sepsis,Rice,No
+Sepsis,Lentils,Yes
+Sepsis,Beans,No
+Sepsis,Tofu,Yes
+Sepsis,Pasta,No
+Sepsis,Tuna,Yes
+Sepsis,Shrimp,No
+Sepsis,Turkey,Yes
+Sepsis,Beef,No
+Sepsis,Pork,Yes
+Sepsis,Cheese,No
+Sepsis,Honey,Yes
+Sepsis,Applesauce,No
+Sepsis,Whole Wheat Bread,Yes
+Sepsis,Cottage Cheese,No
+Sepsis,Butter,Yes
+Sepsis,Soy Milk,No
+Sepsis,Dark Chocolate,Yes
+Sepsis,Blueberries,No
+Sepsis,Strawberries,Yes
+Sepsis,Oranges,No
+Sepsis,Grapes,Yes
+Sepsis,Pineapple,No
+Sepsis,Peppers,Yes
+Sepsis,Zucchini,No
+Sepsis,Cucumber,Yes
+Sepsis,Celery,No
+Sepsis,Onions,Yes
+Sepsis,Kale,No
+Sepsis,Brussels Sprouts,Yes
+Sepsis,Cauliflower,No
+Sepsis,Squash,Yes
+Sepsis,Sweet Corn,No
+Sepsis,Mushrooms,Yes
+Sleep Apnea,Apple,No
+Sleep Apnea,Banana,Yes
+Sleep Apnea,Mango,No
+Sleep Apnea,Burger,Yes
+Sleep Apnea,Pizza,No
+Sleep Apnea,Biryani,Yes
+Sleep Apnea,Spinach,No
+Sleep Apnea,Broccoli,Yes
+Sleep Apnea,Chicken,No
+Sleep Apnea,Salmon,Yes
+Sleep Apnea,Eggs,No
+Sleep Apnea,Milk,Yes
+Sleep Apnea,Almonds,No
+Sleep Apnea,Oats,Yes
+Sleep Apnea,Sweet Potatoes,No
+Sleep Apnea,Quinoa,Yes
+Sleep Apnea,Greek Yogurt,No
+Sleep Apnea,Tomatoes,Yes
+Sleep Apnea,Bell Peppers,No
+Sleep Apnea,Carrots,Yes
+Sleep Apnea,Avocado,No
+Sleep Apnea,Nuts,Yes
+Sleep Apnea,Chia Seeds,No
+Sleep Apnea,Olive Oil,Yes
+Sleep Apnea,Garlic,No
+Sleep Apnea,Yogurt,Yes
+Sleep Apnea,Peas,No
+Sleep Apnea,Rice,Yes
+Sleep Apnea,Lentils,No
+Sleep Apnea,Beans,Yes
+Sleep Apnea,Tofu,No
+Sleep Apnea,Pasta,Yes
+Sleep Apnea,Tuna,No
+Sleep Apnea,Shrimp,Yes
+Sleep Apnea,Turkey,No
+Sleep Apnea,Beef,Yes
+Sleep Apnea,Pork,No
+Sleep Apnea,Cheese,Yes
+Sleep Apnea,Honey,No
+Sleep Apnea,Applesauce,Yes
+Sleep Apnea,Whole Wheat Bread,No
+Sleep Apnea,Cottage Cheese,Yes
+Sleep Apnea,Butter,No
+Sleep Apnea,Soy Milk,Yes
+Sleep Apnea,Dark Chocolate,No
+Sleep Apnea,Blueberries,Yes
+Sleep Apnea,Strawberries,No
+Sleep Apnea,Oranges,Yes
+Sleep Apnea,Grapes,No
+Sleep Apnea,Pineapple,Yes
+Sleep Apnea,Peppers,No
+Sleep Apnea,Zucchini,Yes
+Sleep Apnea,Cucumber,No
+Sleep Apnea,Celery,Yes
+Sleep Apnea,Onions,No
+Sleep Apnea,Kale,Yes
+Sleep Apnea,Brussels Sprouts,No
+Sleep Apnea,Cauliflower,Yes
+Sleep Apnea,Squash,No
+Sleep Apnea,Sweet Corn,Yes
+Sleep Apnea,Mushrooms,No
+Down Syndrome,Apple,Yes
+Down Syndrome,Banana,No
+Down Syndrome,Mango,Yes
+Down Syndrome,Burger,No
+Down Syndrome,Pizza,Yes
+Down Syndrome,Biryani,No
+Down Syndrome,Spinach,Yes
+Down Syndrome,Broccoli,No
+Down Syndrome,Chicken,Yes
+Down Syndrome,Salmon,No
+Down Syndrome,Eggs,Yes
+Down Syndrome,Milk,No
+Down Syndrome,Almonds,Yes
+Down Syndrome,Oats,No
+Down Syndrome,Sweet Potatoes,Yes
+Down Syndrome,Quinoa,No
+Down Syndrome,Greek Yogurt,Yes
+Down Syndrome,Tomatoes,No
+Down Syndrome,Bell Peppers,Yes
+Down Syndrome,Carrots,No
+Down Syndrome,Avocado,Yes
+Down Syndrome,Nuts,No
+Down Syndrome,Chia Seeds,Yes
+Down Syndrome,Olive Oil,No
+Down Syndrome,Garlic,Yes
+Down Syndrome,Yogurt,No
+Down Syndrome,Peas,Yes
+Down Syndrome,Rice,No
+Down Syndrome,Lentils,Yes
+Down Syndrome,Beans,No
+Down Syndrome,Tofu,Yes
+Down Syndrome,Pasta,No
+Down Syndrome,Tuna,Yes
+Down Syndrome,Shrimp,No
+Down Syndrome,Turkey,Yes
+Down Syndrome,Beef,No
+Down Syndrome,Pork,Yes
+Down Syndrome,Cheese,No
+Down Syndrome,Honey,Yes
+Down Syndrome,Applesauce,No
+Down Syndrome,Whole Wheat Bread,Yes
+Down Syndrome,Cottage Cheese,No
+Down Syndrome,Butter,Yes
+Down Syndrome,Soy Milk,No
+Down Syndrome,Dark Chocolate,Yes
+Down Syndrome,Blueberries,No
+Down Syndrome,Strawberries,Yes
+Down Syndrome,Oranges,No
+Down Syndrome,Grapes,Yes
+Down Syndrome,Pineapple,No
+Down Syndrome,Peppers,Yes
+Down Syndrome,Zucchini,No
+Down Syndrome,Cucumber,Yes
+Down Syndrome,Celery,No
+Down Syndrome,Onions,Yes
+Down Syndrome,Kale,No
+Down Syndrome,Brussels Sprouts,Yes
+Down Syndrome,Cauliflower,No
+Down Syndrome,Squash,Yes
+Down Syndrome,Sweet Corn,No
+Down Syndrome,Mushrooms,Yes
+Ebola Virus,Apple,No
+Ebola Virus,Banana,Yes
+Ebola Virus,Mango,No
+Ebola Virus,Burger,Yes
+Ebola Virus,Pizza,No
+Ebola Virus,Biryani,Yes
+Ebola Virus,Spinach,No
+Ebola Virus,Broccoli,Yes
+Ebola Virus,Chicken,No
+Ebola Virus,Salmon,Yes
+Ebola Virus,Eggs,No
+Ebola Virus,Milk,Yes
+Ebola Virus,Almonds,No
+Ebola Virus,Oats,Yes
+Ebola Virus,Sweet Potatoes,No
+Ebola Virus,Quinoa,Yes
+Ebola Virus,Greek Yogurt,No
+Ebola Virus,Tomatoes,Yes
+Ebola Virus,Bell Peppers,No
+Ebola Virus,Carrots,Yes
+Ebola Virus,Avocado,No
+Ebola Virus,Nuts,Yes
+Ebola Virus,Chia Seeds,No
+Ebola Virus,Olive Oil,Yes
+Ebola Virus,Garlic,No
+Ebola Virus,Yogurt,Yes
+Ebola Virus,Peas,No
+Ebola Virus,Rice,Yes
+Ebola Virus,Lentils,No
+Ebola Virus,Beans,Yes
+Ebola Virus,Tofu,No
+Ebola Virus,Pasta,Yes
+Ebola Virus,Tuna,No
+Ebola Virus,Shrimp,Yes
+Ebola Virus,Turkey,No
+Ebola Virus,Beef,Yes
+Ebola Virus,Pork,No
+Ebola Virus,Cheese,Yes
+Ebola Virus,Honey,No
+Ebola Virus,Applesauce,Yes
+Ebola Virus,Whole Wheat Bread,No
+Ebola Virus,Cottage Cheese,Yes
+Ebola Virus,Butter,No
+Ebola Virus,Soy Milk,Yes
+Ebola Virus,Dark Chocolate,No
+Ebola Virus,Blueberries,Yes
+Ebola Virus,Strawberries,No
+Ebola Virus,Oranges,Yes
+Ebola Virus,Grapes,No
+Ebola Virus,Pineapple,Yes
+Ebola Virus,Peppers,No
+Ebola Virus,Zucchini,Yes
+Ebola Virus,Cucumber,No
+Ebola Virus,Celery,Yes
+Ebola Virus,Onions,No
+Ebola Virus,Kale,Yes
+Ebola Virus,Brussels Sprouts,No
+Ebola Virus,Cauliflower,Yes
+Ebola Virus,Squash,No
+Ebola Virus,Sweet Corn,Yes
+Ebola Virus,Mushrooms,No
+Lyme Disease,Apple,Yes
+Lyme Disease,Banana,No
+Lyme Disease,Mango,Yes
+Lyme Disease,Burger,No
+Lyme Disease,Pizza,Yes
+Lyme Disease,Biryani,No
+Lyme Disease,Spinach,Yes
+Lyme Disease,Broccoli,No
+Lyme Disease,Chicken,Yes
+Lyme Disease,Salmon,No
+Lyme Disease,Eggs,Yes
+Lyme Disease,Milk,No
+Lyme Disease,Almonds,Yes
+Lyme Disease,Oats,No
+Lyme Disease,Sweet Potatoes,Yes
+Lyme Disease,Quinoa,No
+Lyme Disease,Greek Yogurt,Yes
+Lyme Disease,Tomatoes,No
+Lyme Disease,Bell Peppers,Yes
+Lyme Disease,Carrots,No
+Lyme Disease,Avocado,Yes
+Lyme Disease,Nuts,No
+Lyme Disease,Chia Seeds,Yes
+Lyme Disease,Olive Oil,No
+Lyme Disease,Garlic,Yes
+Lyme Disease,Yogurt,No
+Lyme Disease,Peas,Yes
+Lyme Disease,Rice,No
+Lyme Disease,Lentils,Yes
+Lyme Disease,Beans,No
+Lyme Disease,Tofu,Yes
+Lyme Disease,Pasta,No
+Lyme Disease,Tuna,Yes
+Lyme Disease,Shrimp,No
+Lyme Disease,Turkey,Yes
+Lyme Disease,Beef,No
+Lyme Disease,Pork,Yes
+Lyme Disease,Cheese,No
+Lyme Disease,Honey,Yes
+Lyme Disease,Applesauce,No
+Lyme Disease,Whole Wheat Bread,Yes
+Lyme Disease,Cottage Cheese,No
+Lyme Disease,Butter,Yes
+Lyme Disease,Soy Milk,No
+Lyme Disease,Dark Chocolate,Yes
+Lyme Disease,Blueberries,No
+Lyme Disease,Strawberries,Yes
+Lyme Disease,Oranges,No
+Lyme Disease,Grapes,Yes
+Lyme Disease,Pineapple,No
+Lyme Disease,Peppers,Yes
+Lyme Disease,Zucchini,No
+Lyme Disease,Cucumber,Yes
+Lyme Disease,Celery,No
+Lyme Disease,Onions,Yes
+Lyme Disease,Kale,No
+Lyme Disease,Brussels Sprouts,Yes
+Lyme Disease,Cauliflower,No
+Lyme Disease,Squash,Yes
+Lyme Disease,Sweet Corn,No
+Lyme Disease,Mushrooms,Yes
+Pancreatic Cancer,Apple,No
+Pancreatic Cancer,Banana,Yes
+Pancreatic Cancer,Mango,No
+Pancreatic Cancer,Burger,Yes
+Pancreatic Cancer,Pizza,No
+Pancreatic Cancer,Biryani,Yes
+Pancreatic Cancer,Spinach,No
+Pancreatic Cancer,Broccoli,Yes
+Pancreatic Cancer,Chicken,No
+Pancreatic Cancer,Salmon,Yes
+Pancreatic Cancer,Eggs,No
+Pancreatic Cancer,Milk,Yes
+Pancreatic Cancer,Almonds,No
+Pancreatic Cancer,Oats,Yes
+Pancreatic Cancer,Sweet Potatoes,No
+Pancreatic Cancer,Quinoa,Yes
+Pancreatic Cancer,Greek Yogurt,No
+Pancreatic Cancer,Tomatoes,Yes
+Pancreatic Cancer,Bell Peppers,No
+Pancreatic Cancer,Carrots,Yes
+Pancreatic Cancer,Avocado,No
+Pancreatic Cancer,Nuts,Yes
+Pancreatic Cancer,Chia Seeds,No
+Pancreatic Cancer,Olive Oil,Yes
+Pancreatic Cancer,Garlic,No
+Pancreatic Cancer,Yogurt,Yes
+Pancreatic Cancer,Peas,No
+Pancreatic Cancer,Rice,Yes
+Pancreatic Cancer,Lentils,No
+Pancreatic Cancer,Beans,Yes
+Pancreatic Cancer,Tofu,No
+Pancreatic Cancer,Pasta,Yes
+Pancreatic Cancer,Tuna,No
+Pancreatic Cancer,Shrimp,Yes
+Pancreatic Cancer,Turkey,No
+Pancreatic Cancer,Beef,Yes
+Pancreatic Cancer,Pork,No
+Pancreatic Cancer,Cheese,Yes
+Pancreatic Cancer,Honey,No
+Pancreatic Cancer,Applesauce,Yes
+Pancreatic Cancer,Whole Wheat Bread,No
+Pancreatic Cancer,Cottage Cheese,Yes
+Pancreatic Cancer,Butter,No
+Pancreatic Cancer,Soy Milk,Yes
+Pancreatic Cancer,Dark Chocolate,No
+Pancreatic Cancer,Blueberries,Yes
+Pancreatic Cancer,Strawberries,No
+Pancreatic Cancer,Oranges,Yes
+Pancreatic Cancer,Grapes,No
+Pancreatic Cancer,Pineapple,Yes
+Pancreatic Cancer,Peppers,No
+Pancreatic Cancer,Zucchini,Yes
+Pancreatic Cancer,Cucumber,No
+Pancreatic Cancer,Celery,Yes
+Pancreatic Cancer,Onions,No
+Pancreatic Cancer,Kale,Yes
+Pancreatic Cancer,Brussels Sprouts,No
+Pancreatic Cancer,Cauliflower,Yes
+Pancreatic Cancer,Squash,No
+Pancreatic Cancer,Sweet Corn,Yes
+Pancreatic Cancer,Mushrooms,No
+Pneumothorax,Apple,Yes
+Pneumothorax,Banana,No
+Pneumothorax,Mango,Yes
+Pneumothorax,Burger,No
+Pneumothorax,Pizza,Yes
+Pneumothorax,Biryani,No
+Pneumothorax,Spinach,Yes
+Pneumothorax,Broccoli,No
+Pneumothorax,Chicken,Yes
+Pneumothorax,Salmon,No
+Pneumothorax,Eggs,Yes
+Pneumothorax,Milk,No
+Pneumothorax,Almonds,Yes
+Pneumothorax,Oats,No
+Pneumothorax,Sweet Potatoes,Yes
+Pneumothorax,Quinoa,No
+Pneumothorax,Greek Yogurt,Yes
+Pneumothorax,Tomatoes,No
+Pneumothorax,Bell Peppers,Yes
+Pneumothorax,Carrots,No
+Pneumothorax,Avocado,Yes
+Pneumothorax,Nuts,No
+Pneumothorax,Chia Seeds,Yes
+Pneumothorax,Olive Oil,No
+Pneumothorax,Garlic,Yes
+Pneumothorax,Yogurt,No
+Pneumothorax,Peas,Yes
+Pneumothorax,Rice,No
+Pneumothorax,Lentils,Yes
+Pneumothorax,Beans,No
+Pneumothorax,Tofu,Yes
+Pneumothorax,Pasta,No
+Pneumothorax,Tuna,Yes
+Pneumothorax,Shrimp,No
+Pneumothorax,Turkey,Yes
+Pneumothorax,Beef,No
+Pneumothorax,Pork,Yes
+Pneumothorax,Cheese,No
+Pneumothorax,Honey,Yes
+Pneumothorax,Applesauce,No
+Pneumothorax,Whole Wheat Bread,Yes
+Pneumothorax,Cottage Cheese,No
+Pneumothorax,Butter,Yes
+Pneumothorax,Soy Milk,No
+Pneumothorax,Dark Chocolate,Yes
+Pneumothorax,Blueberries,No
+Pneumothorax,Strawberries,Yes
+Pneumothorax,Oranges,No
+Pneumothorax,Grapes,Yes
+Pneumothorax,Pineapple,No
+Pneumothorax,Peppers,Yes
+Pneumothorax,Zucchini,No
+Pneumothorax,Cucumber,Yes
+Pneumothorax,Celery,No
+Pneumothorax,Onions,Yes
+Pneumothorax,Kale,No
+Pneumothorax,Brussels Sprouts,Yes
+Pneumothorax,Cauliflower,No
+Pneumothorax,Squash,Yes
+Pneumothorax,Sweet Corn,No
+Pneumothorax,Mushrooms,Yes
+Appendicitis,Apple,No
+Appendicitis,Banana,Yes
+Appendicitis,Mango,No
+Appendicitis,Burger,Yes
+Appendicitis,Pizza,No
+Appendicitis,Biryani,Yes
+Appendicitis,Spinach,No
+Appendicitis,Broccoli,Yes
+Appendicitis,Chicken,No
+Appendicitis,Salmon,Yes
+Appendicitis,Eggs,No
+Appendicitis,Milk,Yes
+Appendicitis,Almonds,No
+Appendicitis,Oats,Yes
+Appendicitis,Sweet Potatoes,No
+Appendicitis,Quinoa,Yes
+Appendicitis,Greek Yogurt,No
+Appendicitis,Tomatoes,Yes
+Appendicitis,Bell Peppers,No
+Appendicitis,Carrots,Yes
+Appendicitis,Avocado,No
+Appendicitis,Nuts,Yes
+Appendicitis,Chia Seeds,No
+Appendicitis,Olive Oil,Yes
+Appendicitis,Garlic,No
+Appendicitis,Yogurt,Yes
+Appendicitis,Peas,No
+Appendicitis,Rice,Yes
+Appendicitis,Lentils,No
+Appendicitis,Beans,Yes
+Appendicitis,Tofu,No
+Appendicitis,Pasta,Yes
+Appendicitis,Tuna,No
+Appendicitis,Shrimp,Yes
+Appendicitis,Turkey,No
+Appendicitis,Beef,Yes
+Appendicitis,Pork,No
+Appendicitis,Cheese,Yes
+Appendicitis,Honey,No
+Appendicitis,Applesauce,Yes
+Appendicitis,Whole Wheat Bread,No
+Appendicitis,Cottage Cheese,Yes
+Appendicitis,Butter,No
+Appendicitis,Soy Milk,Yes
+Appendicitis,Dark Chocolate,No
+Appendicitis,Blueberries,Yes
+Appendicitis,Strawberries,No
+Appendicitis,Oranges,Yes
+Appendicitis,Grapes,No
+Appendicitis,Pineapple,Yes
+Appendicitis,Peppers,No
+Appendicitis,Zucchini,Yes
+Appendicitis,Cucumber,No
+Appendicitis,Celery,Yes
+Appendicitis,Onions,No
+Appendicitis,Kale,Yes
+Appendicitis,Brussels Sprouts,No
+Appendicitis,Cauliflower,Yes
+Appendicitis,Squash,No
+Appendicitis,Sweet Corn,Yes
+Appendicitis,Mushrooms,No
+Esophageal Cancer,Apple,Yes
+Esophageal Cancer,Banana,No
+Esophageal Cancer,Mango,Yes
+Esophageal Cancer,Burger,No
+Esophageal Cancer,Pizza,Yes
+Esophageal Cancer,Biryani,No
+Esophageal Cancer,Spinach,Yes
+Esophageal Cancer,Broccoli,No
+Esophageal Cancer,Chicken,Yes
+Esophageal Cancer,Salmon,No
+Esophageal Cancer,Eggs,Yes
+Esophageal Cancer,Milk,No
+Esophageal Cancer,Almonds,Yes
+Esophageal Cancer,Oats,No
+Esophageal Cancer,Sweet Potatoes,Yes
+Esophageal Cancer,Quinoa,No
+Esophageal Cancer,Greek Yogurt,Yes
+Esophageal Cancer,Tomatoes,No
+Esophageal Cancer,Bell Peppers,Yes
+Esophageal Cancer,Carrots,No
+Esophageal Cancer,Avocado,Yes
+Esophageal Cancer,Nuts,No
+Esophageal Cancer,Chia Seeds,Yes
+Esophageal Cancer,Olive Oil,No
+Esophageal Cancer,Garlic,Yes
+Esophageal Cancer,Yogurt,No
+Esophageal Cancer,Peas,Yes
+Esophageal Cancer,Rice,No
+Esophageal Cancer,Lentils,Yes
+Esophageal Cancer,Beans,No
+Esophageal Cancer,Tofu,Yes
+Esophageal Cancer,Pasta,No
+Esophageal Cancer,Tuna,Yes
+Esophageal Cancer,Shrimp,No
+Esophageal Cancer,Turkey,Yes
+Esophageal Cancer,Beef,No
+Esophageal Cancer,Pork,Yes
+Esophageal Cancer,Cheese,No
+Esophageal Cancer,Honey,Yes
+Esophageal Cancer,Applesauce,No
+Esophageal Cancer,Whole Wheat Bread,Yes
+Esophageal Cancer,Cottage Cheese,No
+Esophageal Cancer,Butter,Yes
+Esophageal Cancer,Soy Milk,No
+Esophageal Cancer,Dark Chocolate,Yes
+Esophageal Cancer,Blueberries,No
+Esophageal Cancer,Strawberries,Yes
+Esophageal Cancer,Oranges,No
+Esophageal Cancer,Grapes,Yes
+Esophageal Cancer,Pineapple,No
+Esophageal Cancer,Peppers,Yes
+Esophageal Cancer,Zucchini,No
+Esophageal Cancer,Cucumber,Yes
+Esophageal Cancer,Celery,No
+Esophageal Cancer,Onions,Yes
+Esophageal Cancer,Kale,No
+Esophageal Cancer,Brussels Sprouts,Yes
+Esophageal Cancer,Cauliflower,No
+Esophageal Cancer,Squash,Yes
+Esophageal Cancer,Sweet Corn,No
+Esophageal Cancer,Mushrooms,Yes
+HIV/AIDS,Apple,No
+HIV/AIDS,Banana,Yes
+HIV/AIDS,Mango,No
+HIV/AIDS,Burger,Yes
+HIV/AIDS,Pizza,No
+HIV/AIDS,Biryani,Yes
+HIV/AIDS,Spinach,No
+HIV/AIDS,Broccoli,Yes
+HIV/AIDS,Chicken,No
+HIV/AIDS,Salmon,Yes
+HIV/AIDS,Eggs,No
+HIV/AIDS,Milk,Yes
+HIV/AIDS,Almonds,No
+HIV/AIDS,Oats,Yes
+HIV/AIDS,Sweet Potatoes,No
+HIV/AIDS,Quinoa,Yes
+HIV/AIDS,Greek Yogurt,No
+HIV/AIDS,Tomatoes,Yes
+HIV/AIDS,Bell Peppers,No
+HIV/AIDS,Carrots,Yes
+HIV/AIDS,Avocado,No
+HIV/AIDS,Nuts,Yes
+HIV/AIDS,Chia Seeds,No
+HIV/AIDS,Olive Oil,Yes
+HIV/AIDS,Garlic,No
+HIV/AIDS,Yogurt,Yes
+HIV/AIDS,Peas,No
+HIV/AIDS,Rice,Yes
+HIV/AIDS,Lentils,No
+HIV/AIDS,Beans,Yes
+HIV/AIDS,Tofu,No
+HIV/AIDS,Pasta,Yes
+HIV/AIDS,Tuna,No
+HIV/AIDS,Shrimp,Yes
+HIV/AIDS,Turkey,No
+HIV/AIDS,Beef,Yes
+HIV/AIDS,Pork,No
+HIV/AIDS,Cheese,Yes
+HIV/AIDS,Honey,No
+HIV/AIDS,Applesauce,Yes
+HIV/AIDS,Whole Wheat Bread,No
+HIV/AIDS,Cottage Cheese,Yes
+HIV/AIDS,Butter,No
+HIV/AIDS,Soy Milk,Yes
+HIV/AIDS,Dark Chocolate,No
+HIV/AIDS,Blueberries,Yes
+HIV/AIDS,Strawberries,No
+HIV/AIDS,Oranges,Yes
+HIV/AIDS,Grapes,No
+HIV/AIDS,Pineapple,Yes
+HIV/AIDS,Peppers,No
+HIV/AIDS,Zucchini,Yes
+HIV/AIDS,Cucumber,No
+HIV/AIDS,Celery,Yes
+HIV/AIDS,Onions,No
+HIV/AIDS,Kale,Yes
+HIV/AIDS,Brussels Sprouts,No
+HIV/AIDS,Cauliflower,Yes
+HIV/AIDS,Squash,No
+HIV/AIDS,Sweet Corn,Yes
+HIV/AIDS,Mushrooms,No
+Marfan Syndrome,Apple,Yes
+Marfan Syndrome,Banana,No
+Marfan Syndrome,Mango,Yes
+Marfan Syndrome,Burger,No
+Marfan Syndrome,Pizza,Yes
+Marfan Syndrome,Biryani,No
+Marfan Syndrome,Spinach,Yes
+Marfan Syndrome,Broccoli,No
+Marfan Syndrome,Chicken,Yes
+Marfan Syndrome,Salmon,No
+Marfan Syndrome,Eggs,Yes
+Marfan Syndrome,Milk,No
+Marfan Syndrome,Almonds,Yes
+Marfan Syndrome,Oats,No
+Marfan Syndrome,Sweet Potatoes,Yes
+Marfan Syndrome,Quinoa,No
+Marfan Syndrome,Greek Yogurt,Yes
+Marfan Syndrome,Tomatoes,No
+Marfan Syndrome,Bell Peppers,Yes
+Marfan Syndrome,Carrots,No
+Marfan Syndrome,Avocado,Yes
+Marfan Syndrome,Nuts,No
+Marfan Syndrome,Chia Seeds,Yes
+Marfan Syndrome,Olive Oil,No
+Marfan Syndrome,Garlic,Yes
+Marfan Syndrome,Yogurt,No
+Marfan Syndrome,Peas,Yes
+Marfan Syndrome,Rice,No
+Marfan Syndrome,Lentils,Yes
+Marfan Syndrome,Beans,No
+Marfan Syndrome,Tofu,Yes
+Marfan Syndrome,Pasta,No
+Marfan Syndrome,Tuna,Yes
+Marfan Syndrome,Shrimp,No
+Marfan Syndrome,Turkey,Yes
+Marfan Syndrome,Beef,No
+Marfan Syndrome,Pork,Yes
+Marfan Syndrome,Cheese,No
+Marfan Syndrome,Honey,Yes
+Marfan Syndrome,Applesauce,No
+Marfan Syndrome,Whole Wheat Bread,Yes
+Marfan Syndrome,Cottage Cheese,No
+Marfan Syndrome,Butter,Yes
+Marfan Syndrome,Soy Milk,No
+Marfan Syndrome,Dark Chocolate,Yes
+Marfan Syndrome,Blueberries,No
+Marfan Syndrome,Strawberries,Yes
+Marfan Syndrome,Oranges,No
+Marfan Syndrome,Grapes,Yes
+Marfan Syndrome,Pineapple,No
+Marfan Syndrome,Peppers,Yes
+Marfan Syndrome,Zucchini,No
+Marfan Syndrome,Cucumber,Yes
+Marfan Syndrome,Celery,No
+Marfan Syndrome,Onions,Yes
+Marfan Syndrome,Kale,No
+Marfan Syndrome,Brussels Sprouts,Yes
+Marfan Syndrome,Cauliflower,No
+Marfan Syndrome,Squash,Yes
+Marfan Syndrome,Sweet Corn,No
+Marfan Syndrome,Mushrooms,Yes
+Parkinson's Disease,Apple,No
+Parkinson's Disease,Banana,Yes
+Parkinson's Disease,Mango,No
+Parkinson's Disease,Burger,Yes
+Parkinson's Disease,Pizza,No
+Parkinson's Disease,Biryani,Yes
+Parkinson's Disease,Spinach,No
+Parkinson's Disease,Broccoli,Yes
+Parkinson's Disease,Chicken,No
+Parkinson's Disease,Salmon,Yes
+Parkinson's Disease,Eggs,No
+Parkinson's Disease,Milk,Yes
+Parkinson's Disease,Almonds,No
+Parkinson's Disease,Oats,Yes
+Parkinson's Disease,Sweet Potatoes,No
+Parkinson's Disease,Quinoa,Yes
+Parkinson's Disease,Greek Yogurt,No
+Parkinson's Disease,Tomatoes,Yes
+Parkinson's Disease,Bell Peppers,No
+Parkinson's Disease,Carrots,Yes
+Parkinson's Disease,Avocado,No
+Parkinson's Disease,Nuts,Yes
+Parkinson's Disease,Chia Seeds,No
+Parkinson's Disease,Olive Oil,Yes
+Parkinson's Disease,Garlic,No
+Parkinson's Disease,Yogurt,Yes
+Parkinson's Disease,Peas,No
+Parkinson's Disease,Rice,Yes
+Parkinson's Disease,Lentils,No
+Parkinson's Disease,Beans,Yes
+Parkinson's Disease,Tofu,No
+Parkinson's Disease,Pasta,Yes
+Parkinson's Disease,Tuna,No
+Parkinson's Disease,Shrimp,Yes
+Parkinson's Disease,Turkey,No
+Parkinson's Disease,Beef,Yes
+Parkinson's Disease,Pork,No
+Parkinson's Disease,Cheese,Yes
+Parkinson's Disease,Honey,No
+Parkinson's Disease,Applesauce,Yes
+Parkinson's Disease,Whole Wheat Bread,No
+Parkinson's Disease,Cottage Cheese,Yes
+Parkinson's Disease,Butter,No
+Parkinson's Disease,Soy Milk,Yes
+Parkinson's Disease,Dark Chocolate,No
+Parkinson's Disease,Blueberries,Yes
+Parkinson's Disease,Strawberries,No
+Parkinson's Disease,Oranges,Yes
+Parkinson's Disease,Grapes,No
+Parkinson's Disease,Pineapple,Yes
+Parkinson's Disease,Peppers,No
+Parkinson's Disease,Zucchini,Yes
+Parkinson's Disease,Cucumber,No
+Parkinson's Disease,Celery,Yes
+Parkinson's Disease,Onions,No
+Parkinson's Disease,Kale,Yes
+Parkinson's Disease,Brussels Sprouts,No
+Parkinson's Disease,Cauliflower,Yes
+Parkinson's Disease,Squash,No
+Parkinson's Disease,Sweet Corn,Yes
+Parkinson's Disease,Mushrooms,No
+Prader-Willi Syndrome,Apple,Yes
+Prader-Willi Syndrome,Banana,No
+Prader-Willi Syndrome,Mango,Yes
+Prader-Willi Syndrome,Burger,No
+Prader-Willi Syndrome,Pizza,Yes
+Prader-Willi Syndrome,Biryani,No
+Prader-Willi Syndrome,Spinach,Yes
+Prader-Willi Syndrome,Broccoli,No
+Prader-Willi Syndrome,Chicken,Yes
+Prader-Willi Syndrome,Salmon,No
+Prader-Willi Syndrome,Eggs,Yes
+Prader-Willi Syndrome,Milk,No
+Prader-Willi Syndrome,Almonds,Yes
+Prader-Willi Syndrome,Oats,No
+Prader-Willi Syndrome,Sweet Potatoes,Yes
+Prader-Willi Syndrome,Quinoa,No
+Prader-Willi Syndrome,Greek Yogurt,Yes
+Prader-Willi Syndrome,Tomatoes,No
+Prader-Willi Syndrome,Bell Peppers,Yes
+Prader-Willi Syndrome,Carrots,No
+Prader-Willi Syndrome,Avocado,Yes
+Prader-Willi Syndrome,Nuts,No
+Prader-Willi Syndrome,Chia Seeds,Yes
+Prader-Willi Syndrome,Olive Oil,No
+Prader-Willi Syndrome,Garlic,Yes
+Prader-Willi Syndrome,Yogurt,No
+Prader-Willi Syndrome,Peas,Yes
+Prader-Willi Syndrome,Rice,No
+Prader-Willi Syndrome,Lentils,Yes
+Prader-Willi Syndrome,Beans,No
+Prader-Willi Syndrome,Tofu,Yes
+Prader-Willi Syndrome,Pasta,No
+Prader-Willi Syndrome,Tuna,Yes
+Prader-Willi Syndrome,Shrimp,No
+Prader-Willi Syndrome,Turkey,Yes
+Prader-Willi Syndrome,Beef,No
+Prader-Willi Syndrome,Pork,Yes
+Prader-Willi Syndrome,Cheese,No
+Prader-Willi Syndrome,Honey,Yes
+Prader-Willi Syndrome,Applesauce,No
+Prader-Willi Syndrome,Whole Wheat Bread,Yes
+Prader-Willi Syndrome,Cottage Cheese,No
+Prader-Willi Syndrome,Butter,Yes
+Prader-Willi Syndrome,Soy Milk,No
+Prader-Willi Syndrome,Dark Chocolate,Yes
+Prader-Willi Syndrome,Blueberries,No
+Prader-Willi Syndrome,Strawberries,Yes
+Prader-Willi Syndrome,Oranges,No
+Prader-Willi Syndrome,Grapes,Yes
+Prader-Willi Syndrome,Pineapple,No
+Prader-Willi Syndrome,Peppers,Yes
+Prader-Willi Syndrome,Zucchini,No
+Prader-Willi Syndrome,Cucumber,Yes
+Prader-Willi Syndrome,Celery,No
+Prader-Willi Syndrome,Onions,Yes
+Prader-Willi Syndrome,Kale,No
+Prader-Willi Syndrome,Brussels Sprouts,Yes
+Prader-Willi Syndrome,Cauliflower,No
+Prader-Willi Syndrome,Squash,Yes
+Prader-Willi Syndrome,Sweet Corn,No
+Prader-Willi Syndrome,Mushrooms,Yes
+Thyroid Cancer,Apple,No
+Thyroid Cancer,Banana,Yes
+Thyroid Cancer,Mango,No
+Thyroid Cancer,Burger,Yes
+Thyroid Cancer,Pizza,No
+Thyroid Cancer,Biryani,Yes
+Thyroid Cancer,Spinach,No
+Thyroid Cancer,Broccoli,Yes
+Thyroid Cancer,Chicken,No
+Thyroid Cancer,Salmon,Yes
+Thyroid Cancer,Eggs,No
+Thyroid Cancer,Milk,Yes
+Thyroid Cancer,Almonds,No
+Thyroid Cancer,Oats,Yes
+Thyroid Cancer,Sweet Potatoes,No
+Thyroid Cancer,Quinoa,Yes
+Thyroid Cancer,Greek Yogurt,No
+Thyroid Cancer,Tomatoes,Yes
+Thyroid Cancer,Bell Peppers,No
+Thyroid Cancer,Carrots,Yes
+Thyroid Cancer,Avocado,No
+Thyroid Cancer,Nuts,Yes
+Thyroid Cancer,Chia Seeds,No
+Thyroid Cancer,Olive Oil,Yes
+Thyroid Cancer,Garlic,No
+Thyroid Cancer,Yogurt,Yes
+Thyroid Cancer,Peas,No
+Thyroid Cancer,Rice,Yes
+Thyroid Cancer,Lentils,No
+Thyroid Cancer,Beans,Yes
+Thyroid Cancer,Tofu,No
+Thyroid Cancer,Pasta,Yes
+Thyroid Cancer,Tuna,No
+Thyroid Cancer,Shrimp,Yes
+Thyroid Cancer,Turkey,No
+Thyroid Cancer,Beef,Yes
+Thyroid Cancer,Pork,No
+Thyroid Cancer,Cheese,Yes
+Thyroid Cancer,Honey,No
+Thyroid Cancer,Applesauce,Yes
+Thyroid Cancer,Whole Wheat Bread,No
+Thyroid Cancer,Cottage Cheese,Yes
+Thyroid Cancer,Butter,No
+Thyroid Cancer,Soy Milk,Yes
+Thyroid Cancer,Dark Chocolate,No
+Thyroid Cancer,Blueberries,Yes
+Thyroid Cancer,Strawberries,No
+Thyroid Cancer,Oranges,Yes
+Thyroid Cancer,Grapes,No
+Thyroid Cancer,Pineapple,Yes
+Thyroid Cancer,Peppers,No
+Thyroid Cancer,Zucchini,Yes
+Thyroid Cancer,Cucumber,No
+Thyroid Cancer,Celery,Yes
+Thyroid Cancer,Onions,No
+Thyroid Cancer,Kale,Yes
+Thyroid Cancer,Brussels Sprouts,No
+Thyroid Cancer,Cauliflower,Yes
+Thyroid Cancer,Squash,No
+Thyroid Cancer,Sweet Corn,Yes
+Thyroid Cancer,Mushrooms,No
+Bladder Cancer,Apple,Yes
+Bladder Cancer,Banana,No
+Bladder Cancer,Mango,Yes
+Bladder Cancer,Burger,No
+Bladder Cancer,Pizza,Yes
+Bladder Cancer,Biryani,No
+Bladder Cancer,Spinach,Yes
+Bladder Cancer,Broccoli,No
+Bladder Cancer,Chicken,Yes
+Bladder Cancer,Salmon,No
+Bladder Cancer,Eggs,Yes
+Bladder Cancer,Milk,No
+Bladder Cancer,Almonds,Yes
+Bladder Cancer,Oats,No
+Bladder Cancer,Sweet Potatoes,Yes
+Bladder Cancer,Quinoa,No
+Bladder Cancer,Greek Yogurt,Yes
+Bladder Cancer,Tomatoes,No
+Bladder Cancer,Bell Peppers,Yes
+Bladder Cancer,Carrots,No
+Bladder Cancer,Avocado,Yes
+Bladder Cancer,Nuts,No
+Bladder Cancer,Chia Seeds,Yes
+Bladder Cancer,Olive Oil,No
+Bladder Cancer,Garlic,Yes
+Bladder Cancer,Yogurt,No
+Bladder Cancer,Peas,Yes
+Bladder Cancer,Rice,No
+Bladder Cancer,Lentils,Yes
+Bladder Cancer,Beans,No
+Bladder Cancer,Tofu,Yes
+Bladder Cancer,Pasta,No
+Bladder Cancer,Tuna,Yes
+Bladder Cancer,Shrimp,No
+Bladder Cancer,Turkey,Yes
+Bladder Cancer,Beef,No
+Bladder Cancer,Pork,Yes
+Bladder Cancer,Cheese,No
+Bladder Cancer,Honey,Yes
+Bladder Cancer,Applesauce,No
+Bladder Cancer,Whole Wheat Bread,Yes
+Bladder Cancer,Cottage Cheese,No
+Bladder Cancer,Butter,Yes
+Bladder Cancer,Soy Milk,No
+Bladder Cancer,Dark Chocolate,Yes
+Bladder Cancer,Blueberries,No
+Bladder Cancer,Strawberries,Yes
+Bladder Cancer,Oranges,No
+Bladder Cancer,Grapes,Yes
+Bladder Cancer,Pineapple,No
+Bladder Cancer,Peppers,Yes
+Bladder Cancer,Zucchini,No
+Bladder Cancer,Cucumber,Yes
+Bladder Cancer,Celery,No
+Bladder Cancer,Onions,Yes
+Bladder Cancer,Kale,No
+Bladder Cancer,Brussels Sprouts,Yes
+Bladder Cancer,Cauliflower,No
+Bladder Cancer,Squash,Yes
+Bladder Cancer,Sweet Corn,No
+Bladder Cancer,Mushrooms,Yes
+Otitis Media,Apple,No
+Otitis Media,Banana,Yes
+Otitis Media,Mango,No
+Otitis Media,Burger,Yes
+Otitis Media,Pizza,No
+Otitis Media,Biryani,Yes
+Otitis Media,Spinach,No
+Otitis Media,Broccoli,Yes
+Otitis Media,Chicken,No
+Otitis Media,Salmon,Yes
+Otitis Media,Eggs,No
+Otitis Media,Milk,Yes
+Otitis Media,Almonds,No
+Otitis Media,Oats,Yes
+Otitis Media,Sweet Potatoes,No
+Otitis Media,Quinoa,Yes
+Otitis Media,Greek Yogurt,No
+Otitis Media,Tomatoes,Yes
+Otitis Media,Bell Peppers,No
+Otitis Media,Carrots,Yes
+Otitis Media,Avocado,No
+Otitis Media,Nuts,Yes
+Otitis Media,Chia Seeds,No
+Otitis Media,Olive Oil,Yes
+Otitis Media,Garlic,No
+Otitis Media,Yogurt,Yes
+Otitis Media,Peas,No
+Otitis Media,Rice,Yes
+Otitis Media,Lentils,No
+Otitis Media,Beans,Yes
+Otitis Media,Tofu,No
+Otitis Media,Pasta,Yes
+Otitis Media,Tuna,No
+Otitis Media,Shrimp,Yes
+Otitis Media,Turkey,No
+Otitis Media,Beef,Yes
+Otitis Media,Pork,No
+Otitis Media,Cheese,Yes
+Otitis Media,Honey,No
+Otitis Media,Applesauce,Yes
+Otitis Media,Whole Wheat Bread,No
+Otitis Media,Cottage Cheese,Yes
+Otitis Media,Butter,No
+Otitis Media,Soy Milk,Yes
+Otitis Media,Dark Chocolate,No
+Otitis Media,Blueberries,Yes
+Otitis Media,Strawberries,No
+Otitis Media,Oranges,Yes
+Otitis Media,Grapes,No
+Otitis Media,Pineapple,Yes
+Otitis Media,Peppers,No
+Otitis Media,Zucchini,Yes
+Otitis Media,Cucumber,No
+Otitis Media,Celery,Yes
+Otitis Media,Onions,No
+Otitis Media,Kale,Yes
+Otitis Media,Brussels Sprouts,No
+Otitis Media,Cauliflower,Yes
+Otitis Media,Squash,No
+Otitis Media,Sweet Corn,Yes
+Otitis Media,Mushrooms,No
+Dementia,Apple,Yes
+Dementia,Banana,No
+Dementia,Mango,Yes
+Dementia,Burger,No
+Dementia,Pizza,Yes
+Dementia,Biryani,No
+Dementia,Spinach,Yes
+Dementia,Broccoli,No
+Dementia,Chicken,Yes
+Dementia,Salmon,No
+Dementia,Eggs,Yes
+Dementia,Milk,No
+Dementia,Almonds,Yes
+Dementia,Oats,No
+Dementia,Sweet Potatoes,Yes
+Dementia,Quinoa,No
+Dementia,Greek Yogurt,Yes
+Dementia,Tomatoes,No
+Dementia,Bell Peppers,Yes
+Dementia,Carrots,No
+Dementia,Avocado,Yes
+Dementia,Nuts,No
+Dementia,Chia Seeds,Yes
+Dementia,Olive Oil,No
+Dementia,Garlic,Yes
+Dementia,Yogurt,No
+Dementia,Peas,Yes
+Dementia,Rice,No
+Dementia,Lentils,Yes
+Dementia,Beans,No
+Dementia,Tofu,Yes
+Dementia,Pasta,No
+Dementia,Tuna,Yes
+Dementia,Shrimp,No
+Dementia,Turkey,Yes
+Dementia,Beef,No
+Dementia,Pork,Yes
+Dementia,Cheese,No
+Dementia,Honey,Yes
+Dementia,Applesauce,No
+Dementia,Whole Wheat Bread,Yes
+Dementia,Cottage Cheese,No
+Dementia,Butter,Yes
+Dementia,Soy Milk,No
+Dementia,Dark Chocolate,Yes
+Dementia,Blueberries,No
+Dementia,Strawberries,Yes
+Dementia,Oranges,No
+Dementia,Grapes,Yes
+Dementia,Pineapple,No
+Dementia,Peppers,Yes
+Dementia,Zucchini,No
+Dementia,Cucumber,Yes
+Dementia,Celery,No
+Dementia,Onions,Yes
+Dementia,Kale,No
+Dementia,Brussels Sprouts,Yes
+Dementia,Cauliflower,No
+Dementia,Squash,Yes
+Dementia,Sweet Corn,No
+Dementia,Mushrooms,Yes
+Diverticulitis,Apple,No
+Diverticulitis,Banana,Yes
+Diverticulitis,Mango,No
+Diverticulitis,Burger,Yes
+Diverticulitis,Pizza,No
+Diverticulitis,Biryani,Yes
+Diverticulitis,Spinach,No
+Diverticulitis,Broccoli,Yes
+Diverticulitis,Chicken,No
+Diverticulitis,Salmon,Yes
+Diverticulitis,Eggs,No
+Diverticulitis,Milk,Yes
+Diverticulitis,Almonds,No
+Diverticulitis,Oats,Yes
+Diverticulitis,Sweet Potatoes,No
+Diverticulitis,Quinoa,Yes
+Diverticulitis,Greek Yogurt,No
+Diverticulitis,Tomatoes,Yes
+Diverticulitis,Bell Peppers,No
+Diverticulitis,Carrots,Yes
+Diverticulitis,Avocado,No
+Diverticulitis,Nuts,Yes
+Diverticulitis,Chia Seeds,No
+Diverticulitis,Olive Oil,Yes
+Diverticulitis,Garlic,No
+Diverticulitis,Yogurt,Yes
+Diverticulitis,Peas,No
+Diverticulitis,Rice,Yes
+Diverticulitis,Lentils,No
+Diverticulitis,Beans,Yes
+Diverticulitis,Tofu,No
+Diverticulitis,Pasta,Yes
+Diverticulitis,Tuna,No
+Diverticulitis,Shrimp,Yes
+Diverticulitis,Turkey,No
+Diverticulitis,Beef,Yes
+Diverticulitis,Pork,No
+Diverticulitis,Cheese,Yes
+Diverticulitis,Honey,No
+Diverticulitis,Applesauce,Yes
+Diverticulitis,Whole Wheat Bread,No
+Diverticulitis,Cottage Cheese,Yes
+Diverticulitis,Butter,No
+Diverticulitis,Soy Milk,Yes
+Diverticulitis,Dark Chocolate,No
+Diverticulitis,Blueberries,Yes
+Diverticulitis,Strawberries,No
+Diverticulitis,Oranges,Yes
+Diverticulitis,Grapes,No
+Diverticulitis,Pineapple,Yes
+Diverticulitis,Peppers,No
+Diverticulitis,Zucchini,Yes
+Diverticulitis,Cucumber,No
+Diverticulitis,Celery,Yes
+Diverticulitis,Onions,No
+Diverticulitis,Kale,Yes
+Diverticulitis,Brussels Sprouts,No
+Diverticulitis,Cauliflower,Yes
+Diverticulitis,Squash,No
+Diverticulitis,Sweet Corn,Yes
+Diverticulitis,Mushrooms,No
+Mumps,Apple,Yes
+Mumps,Banana,No
+Mumps,Mango,Yes
+Mumps,Burger,No
+Mumps,Pizza,Yes
+Mumps,Biryani,No
+Mumps,Spinach,Yes
+Mumps,Broccoli,No
+Mumps,Chicken,Yes
+Mumps,Salmon,No
+Mumps,Eggs,Yes
+Mumps,Milk,No
+Mumps,Almonds,Yes
+Mumps,Oats,No
+Mumps,Sweet Potatoes,Yes
+Mumps,Quinoa,No
+Mumps,Greek Yogurt,Yes
+Mumps,Tomatoes,No
+Mumps,Bell Peppers,Yes
+Mumps,Carrots,No
+Mumps,Avocado,Yes
+Mumps,Nuts,No
+Mumps,Chia Seeds,Yes
+Mumps,Olive Oil,No
+Mumps,Garlic,Yes
+Mumps,Yogurt,No
+Mumps,Peas,Yes
+Mumps,Rice,No
+Mumps,Lentils,Yes
+Mumps,Beans,No
+Mumps,Tofu,Yes
+Mumps,Pasta,No
+Mumps,Tuna,Yes
+Mumps,Shrimp,No
+Mumps,Turkey,Yes
+Mumps,Beef,No
+Mumps,Pork,Yes
+Mumps,Cheese,No
+Mumps,Honey,Yes
+Mumps,Applesauce,No
+Mumps,Whole Wheat Bread,Yes
+Mumps,Cottage Cheese,No
+Mumps,Butter,Yes
+Mumps,Soy Milk,No
+Mumps,Dark Chocolate,Yes
+Mumps,Blueberries,No
+Mumps,Strawberries,Yes
+Mumps,Oranges,No
+Mumps,Grapes,Yes
+Mumps,Pineapple,No
+Mumps,Peppers,Yes
+Mumps,Zucchini,No
+Mumps,Cucumber,Yes
+Mumps,Celery,No
+Mumps,Onions,Yes
+Mumps,Kale,No
+Mumps,Brussels Sprouts,Yes
+Mumps,Cauliflower,No
+Mumps,Squash,Yes
+Mumps,Sweet Corn,No
+Mumps,Mushrooms,Yes
+Cholecystitis,Apple,No
+Cholecystitis,Banana,Yes
+Cholecystitis,Mango,No
+Cholecystitis,Burger,Yes
+Cholecystitis,Pizza,No
+Cholecystitis,Biryani,Yes
+Cholecystitis,Spinach,No
+Cholecystitis,Broccoli,Yes
+Cholecystitis,Chicken,No
+Cholecystitis,Salmon,Yes
+Cholecystitis,Eggs,No
+Cholecystitis,Milk,Yes
+Cholecystitis,Almonds,No
+Cholecystitis,Oats,Yes
+Cholecystitis,Sweet Potatoes,No
+Cholecystitis,Quinoa,Yes
+Cholecystitis,Greek Yogurt,No
+Cholecystitis,Tomatoes,Yes
+Cholecystitis,Bell Peppers,No
+Cholecystitis,Carrots,Yes
+Cholecystitis,Avocado,No
+Cholecystitis,Nuts,Yes
+Cholecystitis,Chia Seeds,No
+Cholecystitis,Olive Oil,Yes
+Cholecystitis,Garlic,No
+Cholecystitis,Yogurt,Yes
+Cholecystitis,Peas,No
+Cholecystitis,Rice,Yes
+Cholecystitis,Lentils,No
+Cholecystitis,Beans,Yes
+Cholecystitis,Tofu,No
+Cholecystitis,Pasta,Yes
+Cholecystitis,Tuna,No
+Cholecystitis,Shrimp,Yes
+Cholecystitis,Turkey,No
+Cholecystitis,Beef,Yes
+Cholecystitis,Pork,No
+Cholecystitis,Cheese,Yes
+Cholecystitis,Honey,No
+Cholecystitis,Applesauce,Yes
+Cholecystitis,Whole Wheat Bread,No
+Cholecystitis,Cottage Cheese,Yes
+Cholecystitis,Butter,No
+Cholecystitis,Soy Milk,Yes
+Cholecystitis,Dark Chocolate,No
+Cholecystitis,Blueberries,Yes
+Cholecystitis,Strawberries,No
+Cholecystitis,Oranges,Yes
+Cholecystitis,Grapes,No
+Cholecystitis,Pineapple,Yes
+Cholecystitis,Peppers,No
+Cholecystitis,Zucchini,Yes
+Cholecystitis,Cucumber,No
+Cholecystitis,Celery,Yes
+Cholecystitis,Onions,No
+Cholecystitis,Kale,Yes
+Cholecystitis,Brussels Sprouts,No
+Cholecystitis,Cauliflower,Yes
+Cholecystitis,Squash,No
+Cholecystitis,Sweet Corn,Yes
+Cholecystitis,Mushrooms,No
+Prostate Cancer,Apple,Yes
+Prostate Cancer,Banana,No
+Prostate Cancer,Mango,Yes
+Prostate Cancer,Burger,No
+Prostate Cancer,Pizza,Yes
+Prostate Cancer,Biryani,No
+Prostate Cancer,Spinach,Yes
+Prostate Cancer,Broccoli,No
+Prostate Cancer,Chicken,Yes
+Prostate Cancer,Salmon,No
+Prostate Cancer,Eggs,Yes
+Prostate Cancer,Milk,No
+Prostate Cancer,Almonds,Yes
+Prostate Cancer,Oats,No
+Prostate Cancer,Sweet Potatoes,Yes
+Prostate Cancer,Quinoa,No
+Prostate Cancer,Greek Yogurt,Yes
+Prostate Cancer,Tomatoes,No
+Prostate Cancer,Bell Peppers,Yes
+Prostate Cancer,Carrots,No
+Prostate Cancer,Avocado,Yes
+Prostate Cancer,Nuts,No
+Prostate Cancer,Chia Seeds,Yes
+Prostate Cancer,Olive Oil,No
+Prostate Cancer,Garlic,Yes
+Prostate Cancer,Yogurt,No
+Prostate Cancer,Peas,Yes
+Prostate Cancer,Rice,No
+Prostate Cancer,Lentils,Yes
+Prostate Cancer,Beans,No
+Prostate Cancer,Tofu,Yes
+Prostate Cancer,Pasta,No
+Prostate Cancer,Tuna,Yes
+Prostate Cancer,Shrimp,No
+Prostate Cancer,Turkey,Yes
+Prostate Cancer,Beef,No
+Prostate Cancer,Pork,Yes
+Prostate Cancer,Cheese,No
+Prostate Cancer,Honey,Yes
+Prostate Cancer,Applesauce,No
+Prostate Cancer,Whole Wheat Bread,Yes
+Prostate Cancer,Cottage Cheese,No
+Prostate Cancer,Butter,Yes
+Prostate Cancer,Soy Milk,No
+Prostate Cancer,Dark Chocolate,Yes
+Prostate Cancer,Blueberries,No
+Prostate Cancer,Strawberries,Yes
+Prostate Cancer,Oranges,No
+Prostate Cancer,Grapes,Yes
+Prostate Cancer,Pineapple,No
+Prostate Cancer,Peppers,Yes
+Prostate Cancer,Zucchini,No
+Prostate Cancer,Cucumber,Yes
+Prostate Cancer,Celery,No
+Prostate Cancer,Onions,Yes
+Prostate Cancer,Kale,No
+Prostate Cancer,Brussels Sprouts,Yes
+Prostate Cancer,Cauliflower,No
+Prostate Cancer,Squash,Yes
+Prostate Cancer,Sweet Corn,No
+Prostate Cancer,Mushrooms,Yes
+Schizophrenia,Apple,No
+Schizophrenia,Banana,Yes
+Schizophrenia,Mango,No
+Schizophrenia,Burger,Yes
+Schizophrenia,Pizza,No
+Schizophrenia,Biryani,Yes
+Schizophrenia,Spinach,No
+Schizophrenia,Broccoli,Yes
+Schizophrenia,Chicken,No
+Schizophrenia,Salmon,Yes
+Schizophrenia,Eggs,No
+Schizophrenia,Milk,Yes
+Schizophrenia,Almonds,No
+Schizophrenia,Oats,Yes
+Schizophrenia,Sweet Potatoes,No
+Schizophrenia,Quinoa,Yes
+Schizophrenia,Greek Yogurt,No
+Schizophrenia,Tomatoes,Yes
+Schizophrenia,Bell Peppers,No
+Schizophrenia,Carrots,Yes
+Schizophrenia,Avocado,No
+Schizophrenia,Nuts,Yes
+Schizophrenia,Chia Seeds,No
+Schizophrenia,Olive Oil,Yes
+Schizophrenia,Garlic,No
+Schizophrenia,Yogurt,Yes
+Schizophrenia,Peas,No
+Schizophrenia,Rice,Yes
+Schizophrenia,Lentils,No
+Schizophrenia,Beans,Yes
+Schizophrenia,Tofu,No
+Schizophrenia,Pasta,Yes
+Schizophrenia,Tuna,No
+Schizophrenia,Shrimp,Yes
+Schizophrenia,Turkey,No
+Schizophrenia,Beef,Yes
+Schizophrenia,Pork,No
+Schizophrenia,Cheese,Yes
+Schizophrenia,Honey,No
+Schizophrenia,Applesauce,Yes
+Schizophrenia,Whole Wheat Bread,No
+Schizophrenia,Cottage Cheese,Yes
+Schizophrenia,Butter,No
+Schizophrenia,Soy Milk,Yes
+Schizophrenia,Dark Chocolate,No
+Schizophrenia,Blueberries,Yes
+Schizophrenia,Strawberries,No
+Schizophrenia,Oranges,Yes
+Schizophrenia,Grapes,No
+Schizophrenia,Pineapple,Yes
+Schizophrenia,Peppers,No
+Schizophrenia,Zucchini,Yes
+Schizophrenia,Cucumber,No
+Schizophrenia,Celery,Yes
+Schizophrenia,Onions,No
+Schizophrenia,Kale,Yes
+Schizophrenia,Brussels Sprouts,No
+Schizophrenia,Cauliflower,Yes
+Schizophrenia,Squash,No
+Schizophrenia,Sweet Corn,Yes
+Schizophrenia,Mushrooms,No
+Gout,Apple,Yes
+Gout,Banana,No
+Gout,Mango,Yes
+Gout,Burger,No
+Gout,Pizza,Yes
+Gout,Biryani,No
+Gout,Spinach,Yes
+Gout,Broccoli,No
+Gout,Chicken,Yes
+Gout,Salmon,No
+Gout,Eggs,Yes
+Gout,Milk,No
+Gout,Almonds,Yes
+Gout,Oats,No
+Gout,Sweet Potatoes,Yes
+Gout,Quinoa,No
+Gout,Greek Yogurt,Yes
+Gout,Tomatoes,No
+Gout,Bell Peppers,Yes
+Gout,Carrots,No
+Gout,Avocado,Yes
+Gout,Nuts,No
+Gout,Chia Seeds,Yes
+Gout,Olive Oil,No
+Gout,Garlic,Yes
+Gout,Yogurt,No
+Gout,Peas,Yes
+Gout,Rice,No
+Gout,Lentils,Yes
+Gout,Beans,No
+Gout,Tofu,Yes
+Gout,Pasta,No
+Gout,Tuna,Yes
+Gout,Shrimp,No
+Gout,Turkey,Yes
+Gout,Beef,No
+Gout,Pork,Yes
+Gout,Cheese,No
+Gout,Honey,Yes
+Gout,Applesauce,No
+Gout,Whole Wheat Bread,Yes
+Gout,Cottage Cheese,No
+Gout,Butter,Yes
+Gout,Soy Milk,No
+Gout,Dark Chocolate,Yes
+Gout,Blueberries,No
+Gout,Strawberries,Yes
+Gout,Oranges,No
+Gout,Grapes,Yes
+Gout,Pineapple,No
+Gout,Peppers,Yes
+Gout,Zucchini,No
+Gout,Cucumber,Yes
+Gout,Celery,No
+Gout,Onions,Yes
+Gout,Kale,No
+Gout,Brussels Sprouts,Yes
+Gout,Cauliflower,No
+Gout,Squash,Yes
+Gout,Sweet Corn,No
+Gout,Mushrooms,Yes
+Testicular Cancer,Apple,No
+Testicular Cancer,Banana,Yes
+Testicular Cancer,Mango,No
+Testicular Cancer,Burger,Yes
+Testicular Cancer,Pizza,No
+Testicular Cancer,Biryani,Yes
+Testicular Cancer,Spinach,No
+Testicular Cancer,Broccoli,Yes
+Testicular Cancer,Chicken,No
+Testicular Cancer,Salmon,Yes
+Testicular Cancer,Eggs,No
+Testicular Cancer,Milk,Yes
+Testicular Cancer,Almonds,No
+Testicular Cancer,Oats,Yes
+Testicular Cancer,Sweet Potatoes,No
+Testicular Cancer,Quinoa,Yes
+Testicular Cancer,Greek Yogurt,No
+Testicular Cancer,Tomatoes,Yes
+Testicular Cancer,Bell Peppers,No
+Testicular Cancer,Carrots,Yes
+Testicular Cancer,Avocado,No
+Testicular Cancer,Nuts,Yes
+Testicular Cancer,Chia Seeds,No
+Testicular Cancer,Olive Oil,Yes
+Testicular Cancer,Garlic,No
+Testicular Cancer,Yogurt,Yes
+Testicular Cancer,Peas,No
+Testicular Cancer,Rice,Yes
+Testicular Cancer,Lentils,No
+Testicular Cancer,Beans,Yes
+Testicular Cancer,Tofu,No
+Testicular Cancer,Pasta,Yes
+Testicular Cancer,Tuna,No
+Testicular Cancer,Shrimp,Yes
+Testicular Cancer,Turkey,No
+Testicular Cancer,Beef,Yes
+Testicular Cancer,Pork,No
+Testicular Cancer,Cheese,Yes
+Testicular Cancer,Honey,No
+Testicular Cancer,Applesauce,Yes
+Testicular Cancer,Whole Wheat Bread,No
+Testicular Cancer,Cottage Cheese,Yes
+Testicular Cancer,Butter,No
+Testicular Cancer,Soy Milk,Yes
+Testicular Cancer,Dark Chocolate,No
+Testicular Cancer,Blueberries,Yes
+Testicular Cancer,Strawberries,No
+Testicular Cancer,Oranges,Yes
+Testicular Cancer,Grapes,No
+Testicular Cancer,Pineapple,Yes
+Testicular Cancer,Peppers,No
+Testicular Cancer,Zucchini,Yes
+Testicular Cancer,Cucumber,No
+Testicular Cancer,Celery,Yes
+Testicular Cancer,Onions,No
+Testicular Cancer,Kale,Yes
+Testicular Cancer,Brussels Sprouts,No
+Testicular Cancer,Cauliflower,Yes
+Testicular Cancer,Squash,No
+Testicular Cancer,Sweet Corn,Yes
+Testicular Cancer,Mushrooms,No
+Tonsillitis,Apple,Yes
+Tonsillitis,Banana,No
+Tonsillitis,Mango,Yes
+Tonsillitis,Burger,No
+Tonsillitis,Pizza,Yes
+Tonsillitis,Biryani,No
+Tonsillitis,Spinach,Yes
+Tonsillitis,Broccoli,No
+Tonsillitis,Chicken,Yes
+Tonsillitis,Salmon,No
+Tonsillitis,Eggs,Yes
+Tonsillitis,Milk,No
+Tonsillitis,Almonds,Yes
+Tonsillitis,Oats,No
+Tonsillitis,Sweet Potatoes,Yes
+Tonsillitis,Quinoa,No
+Tonsillitis,Greek Yogurt,Yes
+Tonsillitis,Tomatoes,No
+Tonsillitis,Bell Peppers,Yes
+Tonsillitis,Carrots,No
+Tonsillitis,Avocado,Yes
+Tonsillitis,Nuts,No
+Tonsillitis,Chia Seeds,Yes
+Tonsillitis,Olive Oil,No
+Tonsillitis,Garlic,Yes
+Tonsillitis,Yogurt,No
+Tonsillitis,Peas,Yes
+Tonsillitis,Rice,No
+Tonsillitis,Lentils,Yes
+Tonsillitis,Beans,No
+Tonsillitis,Tofu,Yes
+Tonsillitis,Pasta,No
+Tonsillitis,Tuna,Yes
+Tonsillitis,Shrimp,No
+Tonsillitis,Turkey,Yes
+Tonsillitis,Beef,No
+Tonsillitis,Pork,Yes
+Tonsillitis,Cheese,No
+Tonsillitis,Honey,Yes
+Tonsillitis,Applesauce,No
+Tonsillitis,Whole Wheat Bread,Yes
+Tonsillitis,Cottage Cheese,No
+Tonsillitis,Butter,Yes
+Tonsillitis,Soy Milk,No
+Tonsillitis,Dark Chocolate,Yes
+Tonsillitis,Blueberries,No
+Tonsillitis,Strawberries,Yes
+Tonsillitis,Oranges,No
+Tonsillitis,Grapes,Yes
+Tonsillitis,Pineapple,No
+Tonsillitis,Peppers,Yes
+Tonsillitis,Zucchini,No
+Tonsillitis,Cucumber,Yes
+Tonsillitis,Celery,No
+Tonsillitis,Onions,Yes
+Tonsillitis,Kale,No
+Tonsillitis,Brussels Sprouts,Yes
+Tonsillitis,Cauliflower,No
+Tonsillitis,Squash,Yes
+Tonsillitis,Sweet Corn,No
+Tonsillitis,Mushrooms,Yes
+Williams Syndrome,Apple,No
+Williams Syndrome,Banana,Yes
+Williams Syndrome,Mango,No
+Williams Syndrome,Burger,Yes
+Williams Syndrome,Pizza,No
+Williams Syndrome,Biryani,Yes
+Williams Syndrome,Spinach,No
+Williams Syndrome,Broccoli,Yes
+Williams Syndrome,Chicken,No
+Williams Syndrome,Salmon,Yes
+Williams Syndrome,Eggs,No
+Williams Syndrome,Milk,Yes
+Williams Syndrome,Almonds,No
+Williams Syndrome,Oats,Yes
+Williams Syndrome,Sweet Potatoes,No
+Williams Syndrome,Quinoa,Yes
+Williams Syndrome,Greek Yogurt,No
+Williams Syndrome,Tomatoes,Yes
+Williams Syndrome,Bell Peppers,No
+Williams Syndrome,Carrots,Yes
+Williams Syndrome,Avocado,No
+Williams Syndrome,Nuts,Yes
+Williams Syndrome,Chia Seeds,No
+Williams Syndrome,Olive Oil,Yes
+Williams Syndrome,Garlic,No
+Williams Syndrome,Yogurt,Yes
+Williams Syndrome,Peas,No
+Williams Syndrome,Rice,Yes
+Williams Syndrome,Lentils,No
+Williams Syndrome,Beans,Yes
+Williams Syndrome,Tofu,No
+Williams Syndrome,Pasta,Yes
+Williams Syndrome,Tuna,No
+Williams Syndrome,Shrimp,Yes
+Williams Syndrome,Turkey,No
+Williams Syndrome,Beef,Yes
+Williams Syndrome,Pork,No
+Williams Syndrome,Cheese,Yes
+Williams Syndrome,Honey,No
+Williams Syndrome,Applesauce,Yes
+Williams Syndrome,Whole Wheat Bread,No
+Williams Syndrome,Cottage Cheese,Yes
+Williams Syndrome,Butter,No
+Williams Syndrome,Soy Milk,Yes
+Williams Syndrome,Dark Chocolate,No
+Williams Syndrome,Blueberries,Yes
+Williams Syndrome,Strawberries,No
+Williams Syndrome,Oranges,Yes
+Williams Syndrome,Grapes,No
+Williams Syndrome,Pineapple,Yes
+Williams Syndrome,Peppers,No
+Williams Syndrome,Zucchini,Yes
+Williams Syndrome,Cucumber,No
+Williams Syndrome,Celery,Yes
+Williams Syndrome,Onions,No
+Williams Syndrome,Kale,Yes
+Williams Syndrome,Brussels Sprouts,No
+Williams Syndrome,Cauliflower,Yes
+Williams Syndrome,Squash,No
+Williams Syndrome,Sweet Corn,Yes
+Williams Syndrome,Mushrooms,No
+Chronic Kidney Disease,Apple,Yes
+Chronic Kidney Disease,Banana,No
+Chronic Kidney Disease,Mango,Yes
+Chronic Kidney Disease,Burger,No
+Chronic Kidney Disease,Pizza,Yes
+Chronic Kidney Disease,Biryani,No
+Chronic Kidney Disease,Spinach,Yes
+Chronic Kidney Disease,Broccoli,No
+Chronic Kidney Disease,Chicken,Yes
+Chronic Kidney Disease,Salmon,No
+Chronic Kidney Disease,Eggs,Yes
+Chronic Kidney Disease,Milk,No
+Chronic Kidney Disease,Almonds,Yes
+Chronic Kidney Disease,Oats,No
+Chronic Kidney Disease,Sweet Potatoes,Yes
+Chronic Kidney Disease,Quinoa,No
+Chronic Kidney Disease,Greek Yogurt,Yes
+Chronic Kidney Disease,Tomatoes,No
+Chronic Kidney Disease,Bell Peppers,Yes
+Chronic Kidney Disease,Carrots,No
+Chronic Kidney Disease,Avocado,Yes
+Chronic Kidney Disease,Nuts,No
+Chronic Kidney Disease,Chia Seeds,Yes
+Chronic Kidney Disease,Olive Oil,No
+Chronic Kidney Disease,Garlic,Yes
+Chronic Kidney Disease,Yogurt,No
+Chronic Kidney Disease,Peas,Yes
+Chronic Kidney Disease,Rice,No
+Chronic Kidney Disease,Lentils,Yes
+Chronic Kidney Disease,Beans,No
+Chronic Kidney Disease,Tofu,Yes
+Chronic Kidney Disease,Pasta,No
+Chronic Kidney Disease,Tuna,Yes
+Chronic Kidney Disease,Shrimp,No
+Chronic Kidney Disease,Turkey,Yes
+Chronic Kidney Disease,Beef,No
+Chronic Kidney Disease,Pork,Yes
+Chronic Kidney Disease,Cheese,No
+Chronic Kidney Disease,Honey,Yes
+Chronic Kidney Disease,Applesauce,No
+Chronic Kidney Disease,Whole Wheat Bread,Yes
+Chronic Kidney Disease,Cottage Cheese,No
+Chronic Kidney Disease,Butter,Yes
+Chronic Kidney Disease,Soy Milk,No
+Chronic Kidney Disease,Dark Chocolate,Yes
+Chronic Kidney Disease,Blueberries,No
+Chronic Kidney Disease,Strawberries,Yes
+Chronic Kidney Disease,Oranges,No
+Chronic Kidney Disease,Grapes,Yes
+Chronic Kidney Disease,Pineapple,No
+Chronic Kidney Disease,Peppers,Yes
+Chronic Kidney Disease,Zucchini,No
+Chronic Kidney Disease,Cucumber,Yes
+Chronic Kidney Disease,Celery,No
+Chronic Kidney Disease,Onions,Yes
+Chronic Kidney Disease,Kale,No
+Chronic Kidney Disease,Brussels Sprouts,Yes
+Chronic Kidney Disease,Cauliflower,No
+Chronic Kidney Disease,Squash,Yes
+Chronic Kidney Disease,Sweet Corn,No
+Chronic Kidney Disease,Mushrooms,Yes
+Hemophilia,Apple,No
+Hemophilia,Banana,Yes
+Hemophilia,Mango,No
+Hemophilia,Burger,Yes
+Hemophilia,Pizza,No
+Hemophilia,Biryani,Yes
+Hemophilia,Spinach,No
+Hemophilia,Broccoli,Yes
+Hemophilia,Chicken,No
+Hemophilia,Salmon,Yes
+Hemophilia,Eggs,No
+Hemophilia,Milk,Yes
+Hemophilia,Almonds,No
+Hemophilia,Oats,Yes
+Hemophilia,Sweet Potatoes,No
+Hemophilia,Quinoa,Yes
+Hemophilia,Greek Yogurt,No
+Hemophilia,Tomatoes,Yes
+Hemophilia,Bell Peppers,No
+Hemophilia,Carrots,Yes
+Hemophilia,Avocado,No
+Hemophilia,Nuts,Yes
+Hemophilia,Chia Seeds,No
+Hemophilia,Olive Oil,Yes
+Hemophilia,Garlic,No
+Hemophilia,Yogurt,Yes
+Hemophilia,Peas,No
+Hemophilia,Rice,Yes
+Hemophilia,Lentils,No
+Hemophilia,Beans,Yes
+Hemophilia,Tofu,No
+Hemophilia,Pasta,Yes
+Hemophilia,Tuna,No
+Hemophilia,Shrimp,Yes
+Hemophilia,Turkey,No
+Hemophilia,Beef,Yes
+Hemophilia,Pork,No
+Hemophilia,Cheese,Yes
+Hemophilia,Honey,No
+Hemophilia,Applesauce,Yes
+Hemophilia,Whole Wheat Bread,No
+Hemophilia,Cottage Cheese,Yes
+Hemophilia,Butter,No
+Hemophilia,Soy Milk,Yes
+Hemophilia,Dark Chocolate,No
+Hemophilia,Blueberries,Yes
+Hemophilia,Strawberries,No
+Hemophilia,Oranges,Yes
+Hemophilia,Grapes,No
+Hemophilia,Pineapple,Yes
+Hemophilia,Peppers,No
+Hemophilia,Zucchini,Yes
+Hemophilia,Cucumber,No
+Hemophilia,Celery,Yes
+Hemophilia,Onions,No
+Hemophilia,Kale,Yes
+Hemophilia,Brussels Sprouts,No
+Hemophilia,Cauliflower,Yes
+Hemophilia,Squash,No
+Hemophilia,Sweet Corn,Yes
+Hemophilia,Mushrooms,No
+Hepatitis B,Apple,Yes
+Hepatitis B,Banana,No
+Hepatitis B,Mango,Yes
+Hepatitis B,Burger,No
+Hepatitis B,Pizza,Yes
+Hepatitis B,Biryani,No
+Hepatitis B,Spinach,Yes
+Hepatitis B,Broccoli,No
+Hepatitis B,Chicken,Yes
+Hepatitis B,Salmon,No
+Hepatitis B,Eggs,Yes
+Hepatitis B,Milk,No
+Hepatitis B,Almonds,Yes
+Hepatitis B,Oats,No
+Hepatitis B,Sweet Potatoes,Yes
+Hepatitis B,Quinoa,No
+Hepatitis B,Greek Yogurt,Yes
+Hepatitis B,Tomatoes,No
+Hepatitis B,Bell Peppers,Yes
+Hepatitis B,Carrots,No
+Hepatitis B,Avocado,Yes
+Hepatitis B,Nuts,No
+Hepatitis B,Chia Seeds,Yes
+Hepatitis B,Olive Oil,No
+Hepatitis B,Garlic,Yes
+Hepatitis B,Yogurt,No
+Hepatitis B,Peas,Yes
+Hepatitis B,Rice,No
+Hepatitis B,Lentils,Yes
+Hepatitis B,Beans,No
+Hepatitis B,Tofu,Yes
+Hepatitis B,Pasta,No
+Hepatitis B,Tuna,Yes
+Hepatitis B,Shrimp,No
+Hepatitis B,Turkey,Yes
+Hepatitis B,Beef,No
+Hepatitis B,Pork,Yes
+Hepatitis B,Cheese,No
+Hepatitis B,Honey,Yes
+Hepatitis B,Applesauce,No
+Hepatitis B,Whole Wheat Bread,Yes
+Hepatitis B,Cottage Cheese,No
+Hepatitis B,Butter,Yes
+Hepatitis B,Soy Milk,No
+Hepatitis B,Dark Chocolate,Yes
+Hepatitis B,Blueberries,No
+Hepatitis B,Strawberries,Yes
+Hepatitis B,Oranges,No
+Hepatitis B,Grapes,Yes
+Hepatitis B,Pineapple,No
+Hepatitis B,Peppers,Yes
+Hepatitis B,Zucchini,No
+Hepatitis B,Cucumber,Yes
+Hepatitis B,Celery,No
+Hepatitis B,Onions,Yes
+Hepatitis B,Kale,No
+Hepatitis B,Brussels Sprouts,Yes
+Hepatitis B,Cauliflower,No
+Hepatitis B,Squash,Yes
+Hepatitis B,Sweet Corn,No
+Hepatitis B,Mushrooms,Yes
+Kidney Disease,Apple,No
+Kidney Disease,Banana,Yes
+Kidney Disease,Mango,No
+Kidney Disease,Burger,Yes
+Kidney Disease,Pizza,No
+Kidney Disease,Biryani,Yes
+Kidney Disease,Spinach,No
+Kidney Disease,Broccoli,Yes
+Kidney Disease,Chicken,No
+Kidney Disease,Salmon,Yes
+Kidney Disease,Eggs,No
+Kidney Disease,Milk,Yes
+Kidney Disease,Almonds,No
+Kidney Disease,Oats,Yes
+Kidney Disease,Sweet Potatoes,No
+Kidney Disease,Quinoa,Yes
+Kidney Disease,Greek Yogurt,No
+Kidney Disease,Tomatoes,Yes
+Kidney Disease,Bell Peppers,No
+Kidney Disease,Carrots,Yes
+Kidney Disease,Avocado,No
+Kidney Disease,Nuts,Yes
+Kidney Disease,Chia Seeds,No
+Kidney Disease,Olive Oil,Yes
+Kidney Disease,Garlic,No
+Kidney Disease,Yogurt,Yes
+Kidney Disease,Peas,No
+Kidney Disease,Rice,Yes
+Kidney Disease,Lentils,No
+Kidney Disease,Beans,Yes
+Kidney Disease,Tofu,No
+Kidney Disease,Pasta,Yes
+Kidney Disease,Tuna,No
+Kidney Disease,Shrimp,Yes
+Kidney Disease,Turkey,No
+Kidney Disease,Beef,Yes
+Kidney Disease,Pork,No
+Kidney Disease,Cheese,Yes
+Kidney Disease,Honey,No
+Kidney Disease,Applesauce,Yes
+Kidney Disease,Whole Wheat Bread,No
+Kidney Disease,Cottage Cheese,Yes
+Kidney Disease,Butter,No
+Kidney Disease,Soy Milk,Yes
+Kidney Disease,Dark Chocolate,No
+Kidney Disease,Blueberries,Yes
+Kidney Disease,Strawberries,No
+Kidney Disease,Oranges,Yes
+Kidney Disease,Grapes,No
+Kidney Disease,Pineapple,Yes
+Kidney Disease,Peppers,No
+Kidney Disease,Zucchini,Yes
+Kidney Disease,Cucumber,No
+Kidney Disease,Celery,Yes
+Kidney Disease,Onions,No
+Kidney Disease,Kale,Yes
+Kidney Disease,Brussels Sprouts,No
+Kidney Disease,Cauliflower,Yes
+Kidney Disease,Squash,No
+Kidney Disease,Sweet Corn,Yes
+Kidney Disease,Mushrooms,No
+Hypoglycemia,Apple,Yes
+Hypoglycemia,Banana,No
+Hypoglycemia,Mango,Yes
+Hypoglycemia,Burger,No
+Hypoglycemia,Pizza,Yes
+Hypoglycemia,Biryani,No
+Hypoglycemia,Spinach,Yes
+Hypoglycemia,Broccoli,No
+Hypoglycemia,Chicken,Yes
+Hypoglycemia,Salmon,No
+Hypoglycemia,Eggs,Yes
+Hypoglycemia,Milk,No
+Hypoglycemia,Almonds,Yes
+Hypoglycemia,Oats,No
+Hypoglycemia,Sweet Potatoes,Yes
+Hypoglycemia,Quinoa,No
+Hypoglycemia,Greek Yogurt,Yes
+Hypoglycemia,Tomatoes,No
+Hypoglycemia,Bell Peppers,Yes
+Hypoglycemia,Carrots,No
+Hypoglycemia,Avocado,Yes
+Hypoglycemia,Nuts,No
+Hypoglycemia,Chia Seeds,Yes
+Hypoglycemia,Olive Oil,No
+Hypoglycemia,Garlic,Yes
+Hypoglycemia,Yogurt,No
+Hypoglycemia,Peas,Yes
+Hypoglycemia,Rice,No
+Hypoglycemia,Lentils,Yes
+Hypoglycemia,Beans,No
+Hypoglycemia,Tofu,Yes
+Hypoglycemia,Pasta,No
+Hypoglycemia,Tuna,Yes
+Hypoglycemia,Shrimp,No
+Hypoglycemia,Turkey,Yes
+Hypoglycemia,Beef,No
+Hypoglycemia,Pork,Yes
+Hypoglycemia,Cheese,No
+Hypoglycemia,Honey,Yes
+Hypoglycemia,Applesauce,No
+Hypoglycemia,Whole Wheat Bread,Yes
+Hypoglycemia,Cottage Cheese,No
+Hypoglycemia,Butter,Yes
+Hypoglycemia,Soy Milk,No
+Hypoglycemia,Dark Chocolate,Yes
+Hypoglycemia,Blueberries,No
+Hypoglycemia,Strawberries,Yes
+Hypoglycemia,Oranges,No
+Hypoglycemia,Grapes,Yes
+Hypoglycemia,Pineapple,No
+Hypoglycemia,Peppers,Yes
+Hypoglycemia,Zucchini,No
+Hypoglycemia,Cucumber,Yes
+Hypoglycemia,Celery,No
+Hypoglycemia,Onions,Yes
+Hypoglycemia,Kale,No
+Hypoglycemia,Brussels Sprouts,Yes
+Hypoglycemia,Cauliflower,No
+Hypoglycemia,Squash,Yes
+Hypoglycemia,Sweet Corn,No
+Hypoglycemia,Mushrooms,Yes
+Sickle Cell Anemia,Apple,No
+Sickle Cell Anemia,Banana,Yes
+Sickle Cell Anemia,Mango,No
+Sickle Cell Anemia,Burger,Yes
+Sickle Cell Anemia,Pizza,No
+Sickle Cell Anemia,Biryani,Yes
+Sickle Cell Anemia,Spinach,No
+Sickle Cell Anemia,Broccoli,Yes
+Sickle Cell Anemia,Chicken,No
+Sickle Cell Anemia,Salmon,Yes
+Sickle Cell Anemia,Eggs,No
+Sickle Cell Anemia,Milk,Yes
+Sickle Cell Anemia,Almonds,No
+Sickle Cell Anemia,Oats,Yes
+Sickle Cell Anemia,Sweet Potatoes,No
+Sickle Cell Anemia,Quinoa,Yes
+Sickle Cell Anemia,Greek Yogurt,No
+Sickle Cell Anemia,Tomatoes,Yes
+Sickle Cell Anemia,Bell Peppers,No
+Sickle Cell Anemia,Carrots,Yes
+Sickle Cell Anemia,Avocado,No
+Sickle Cell Anemia,Nuts,Yes
+Sickle Cell Anemia,Chia Seeds,No
+Sickle Cell Anemia,Olive Oil,Yes
+Sickle Cell Anemia,Garlic,No
+Sickle Cell Anemia,Yogurt,Yes
+Sickle Cell Anemia,Peas,No
+Sickle Cell Anemia,Rice,Yes
+Sickle Cell Anemia,Lentils,No
+Sickle Cell Anemia,Beans,Yes
+Sickle Cell Anemia,Tofu,No
+Sickle Cell Anemia,Pasta,Yes
+Sickle Cell Anemia,Tuna,No
+Sickle Cell Anemia,Shrimp,Yes
+Sickle Cell Anemia,Turkey,No
+Sickle Cell Anemia,Beef,Yes
+Sickle Cell Anemia,Pork,No
+Sickle Cell Anemia,Cheese,Yes
+Sickle Cell Anemia,Honey,No
+Sickle Cell Anemia,Applesauce,Yes
+Sickle Cell Anemia,Whole Wheat Bread,No
+Sickle Cell Anemia,Cottage Cheese,Yes
+Sickle Cell Anemia,Butter,No
+Sickle Cell Anemia,Soy Milk,Yes
+Sickle Cell Anemia,Dark Chocolate,No
+Sickle Cell Anemia,Blueberries,Yes
+Sickle Cell Anemia,Strawberries,No
+Sickle Cell Anemia,Oranges,Yes
+Sickle Cell Anemia,Grapes,No
+Sickle Cell Anemia,Pineapple,Yes
+Sickle Cell Anemia,Peppers,No
+Sickle Cell Anemia,Zucchini,Yes
+Sickle Cell Anemia,Cucumber,No
+Sickle Cell Anemia,Celery,Yes
+Sickle Cell Anemia,Onions,No
+Sickle Cell Anemia,Kale,Yes
+Sickle Cell Anemia,Brussels Sprouts,No
+Sickle Cell Anemia,Cauliflower,Yes
+Sickle Cell Anemia,Squash,No
+Sickle Cell Anemia,Sweet Corn,Yes
+Sickle Cell Anemia,Mushrooms,No
+Tetanus,Apple,Yes
+Tetanus,Banana,No
+Tetanus,Mango,Yes
+Tetanus,Burger,No
+Tetanus,Pizza,Yes
+Tetanus,Biryani,No
+Tetanus,Spinach,Yes
+Tetanus,Broccoli,No
+Tetanus,Chicken,Yes
+Tetanus,Salmon,No
+Tetanus,Eggs,Yes
+Tetanus,Milk,No
+Tetanus,Almonds,Yes
+Tetanus,Oats,No
+Tetanus,Sweet Potatoes,Yes
+Tetanus,Quinoa,No
+Tetanus,Greek Yogurt,Yes
+Tetanus,Tomatoes,No
+Tetanus,Bell Peppers,Yes
+Tetanus,Carrots,No
+Tetanus,Avocado,Yes
+Tetanus,Nuts,No
+Tetanus,Chia Seeds,Yes
+Tetanus,Olive Oil,No
+Tetanus,Garlic,Yes
+Tetanus,Yogurt,No
+Tetanus,Peas,Yes
+Tetanus,Rice,No
+Tetanus,Lentils,Yes
+Tetanus,Beans,No
+Tetanus,Tofu,Yes
+Tetanus,Pasta,No
+Tetanus,Tuna,Yes
+Tetanus,Shrimp,No
+Tetanus,Turkey,Yes
+Tetanus,Beef,No
+Tetanus,Pork,Yes
+Tetanus,Cheese,No
+Tetanus,Honey,Yes
+Tetanus,Applesauce,No
+Tetanus,Whole Wheat Bread,Yes
+Tetanus,Cottage Cheese,No
+Tetanus,Butter,Yes
+Tetanus,Soy Milk,No
+Tetanus,Dark Chocolate,Yes
+Tetanus,Blueberries,No
+Tetanus,Strawberries,Yes
+Tetanus,Oranges,No
+Tetanus,Grapes,Yes
+Tetanus,Pineapple,No
+Tetanus,Peppers,Yes
+Tetanus,Zucchini,No
+Tetanus,Cucumber,Yes
+Tetanus,Celery,No
+Tetanus,Onions,Yes
+Tetanus,Kale,No
+Tetanus,Brussels Sprouts,Yes
+Tetanus,Cauliflower,No
+Tetanus,Squash,Yes
+Tetanus,Sweet Corn,No
+Tetanus,Mushrooms,Yes
+Disease,Food,Recommended
+PCOD,Apple,Yes
+PCOD,Banana,Yes
+PCOD,Mango,Yes
+PCOD,Burger,No
+PCOD,Pizza,No
+PCOD,Biryani,No
+PCOD,Spinach,Yes
+PCOD,Broccoli,Yes
+PCOD,Chicken,Yes
+PCOD,Salmon,Yes
+PCOD,Eggs,Yes
+PCOD,Milk,Yes
+PCOD,Almonds,Yes
+PCOD,Oats,Yes
+PCOD,Sweet Potatoes,Yes
+PCOD,Quinoa,Yes
+PCOD,Greek Yogurt,Yes
+PCOD,Tomatoes,Yes
+PCOD,Bell Peppers,Yes
+PCOD,Carrots,Yes
+PCOD,Avocado,Yes
+PCOD,Nuts,Yes
+PCOD,Chia Seeds,Yes
+PCOD,Olive Oil,Yes
+PCOD,Garlic,Yes
+PCOD,Yogurt,Yes
+PCOD,Peas,Yes
+PCOD,Rice,Yes
+PCOD,Lentils,Yes
+PCOD,Beans,Yes
+PCOD,Tofu,Yes
+PCOD,Pasta,Yes
+PCOD,Tuna,Yes
+PCOD,Shrimp,Yes
+PCOD,Turkey,Yes
+PCOD,Beef,No
+PCOD,Pork,No
+PCOD,Cheese,Yes
+PCOD,Honey,No
+PCOD,Applesauce,Yes
+PCOD,Whole Wheat Bread,Yes
+PCOD,Cottage Cheese,Yes
+PCOD,Butter,No
+PCOD,Soy Milk,Yes
+PCOD,Dark Chocolate,Yes
+PCOD,Blueberries,Yes
+PCOD,Strawberries,Yes
+PCOD,Oranges,Yes
+PCOD,Grapes,Yes
+PCOD,Pineapple,Yes
+PCOD,Peppers,Yes
+PCOD,Zucchini,Yes
+PCOD,Cucumber,Yes
+PCOD,Celery,Yes
+PCOD,Onions,Yes
+PCOD,Kale,Yes
+PCOD,Brussels Sprouts,Yes
+PCOD,Cauliflower,Yes
+PCOD,Squash,Yes
+PCOD,Sweet Corn,Yes
+PCOD,Mushrooms,Yes
+PCOS,Apple,Yes
+PCOS,Banana,Yes
+PCOS,Mango,Yes
+PCOS,Burger,No
+PCOS,Pizza,No
+PCOS,Biryani,No
+PCOS,Spinach,Yes
+PCOS,Broccoli,Yes
+PCOS,Chicken,Yes
+PCOS,Salmon,Yes
+PCOS,Eggs,Yes
+PCOS,Milk,Yes
+PCOS,Almonds,Yes
+PCOS,Oats,Yes
+PCOS,Sweet Potatoes,Yes
+PCOS,Quinoa,Yes
+PCOS,Greek Yogurt,Yes
+PCOS,Tomatoes,Yes
+PCOS,Bell Peppers,Yes
+PCOS,Carrots,Yes
+PCOS,Avocado,Yes
+PCOS,Nuts,Yes
+PCOS,Chia Seeds,Yes
+PCOS,Olive Oil,Yes
+PCOS,Garlic,Yes
+PCOS,Yogurt,Yes
+PCOS,Peas,Yes
+PCOS,Rice,Yes
+PCOS,Lentils,Yes
+PCOS,Beans,Yes
+PCOS,Tofu,Yes
+PCOS,Pasta,Yes
+PCOS,Tuna,Yes
+PCOS,Shrimp,Yes
+PCOS,Turkey,Yes
+PCOS,Beef,No
+PCOS,Pork,No
+PCOS,Cheese,Yes
+PCOS,Honey,No
+PCOS,Applesauce,Yes
+PCOS,Whole Wheat Bread,Yes
+PCOS,Cottage Cheese,Yes
+PCOS,Butter,No
+PCOS,Soy Milk,Yes
+PCOS,Dark Chocolate,Yes
+PCOS,Blueberries,Yes
+PCOS,Strawberries,Yes
+PCOS,Oranges,Yes
+PCOS,Grapes,Yes
+PCOS,Pineapple,Yes
+PCOS,Peppers,Yes
+PCOS,Zucchini,Yes
+PCOS,Cucumber,Yes
+PCOS,Celery,Yes
+PCOS,Onions,Yes
+PCOS,Kale,Yes
+PCOS,Brussels Sprouts,Yes
+PCOS,Cauliflower,Yes
+PCOS,Squash,Yes
+PCOS,Sweet Corn,Yes
+PCOS,Mushrooms,Yes
+Thyroid,Apple,Yes
+Thyroid,Banana,Yes
+Thyroid,Mango,Yes
+Thyroid,Burger,No
+Thyroid,Pizza,No
+Thyroid,Biryani,No
+Thyroid,Spinach,Yes
+Thyroid,Broccoli,Yes
+Thyroid,Chicken,Yes
+Thyroid,Salmon,Yes
+Thyroid,Eggs,Yes
+Thyroid,Milk,Yes
+Thyroid,Almonds,Yes
+Thyroid,Oats,Yes
+Thyroid,Sweet Potatoes,Yes
+Thyroid,Quinoa,Yes
+Thyroid,Greek Yogurt,Yes
+Thyroid,Tomatoes,Yes
+Thyroid,Bell Peppers,Yes
+Thyroid,Carrots,Yes
+Thyroid,Avocado,Yes
+Thyroid,Nuts,Yes
+Thyroid,Chia Seeds,Yes
+Thyroid,Olive Oil,Yes
+Thyroid,Garlic,Yes
+Thyroid,Yogurt,Yes
+Thyroid,Peas,Yes
+Thyroid,Rice,Yes
+Thyroid,Lentils,Yes
+Thyroid,Beans,Yes
+Thyroid,Tofu,Yes
+Thyroid,Pasta,Yes
+Thyroid,Tuna,Yes
+Thyroid,Shrimp,Yes
+Thyroid,Turkey,Yes
+Thyroid,Beef,No
+Thyroid,Pork,No
+Thyroid,Cheese,Yes
+Thyroid,Honey,No
+Thyroid,Applesauce,Yes
+Thyroid,Whole Wheat Bread,Yes
+Thyroid,Cottage Cheese,Yes
+Thyroid,Butter,No
+Thyroid,Soy Milk,Yes
+Thyroid,Dark Chocolate,Yes
+Thyroid,Blueberries,Yes
+Thyroid,Strawberries,Yes
+Thyroid,Oranges,Yes
+Thyroid,Grapes,Yes
+Thyroid,Pineapple,Yes
+Thyroid,Peppers,Yes
+Thyroid,Zucchini,Yes
+Thyroid,Cucumber,Yes
+Thyroid,Celery,Yes
+Thyroid,Onions,Yes
+Thyroid,Kale,Yes
+Thyroid,Brussels Sprouts,Yes
+Thyroid,Cauliflower,Yes
+Thyroid,Squash,Yes
+Thyroid,Sweet Corn,Yes
+Thyroid,Mushrooms,Yes
+Sugar,Apple,Yes
+Sugar,Banana,Yes
+Sugar,Mango,No
+Sugar,Burger,No
+Sugar,Pizza,No
+Sugar,Biryani,No
+Sugar,Spinach,Yes
+Sugar,Broccoli,Yes
+Sugar,Chicken,Yes
+Sugar,Salmon,Yes
+Sugar,Eggs,Yes
+Sugar,Milk,Yes
+Sugar,Almonds,Yes
+Sugar,Oats,Yes
+Sugar,Sweet Potatoes,Yes
+Sugar,Quinoa,Yes
+Sugar,Greek Yogurt,Yes
+Sugar,Tomatoes,Yes
+Sugar,Bell Peppers,Yes
+Sugar,Carrots,Yes
+Sugar,Avocado,Yes
+Sugar,Nuts,Yes
+Sugar,Chia Seeds,Yes
+Sugar,Olive Oil,Yes
+Sugar,Garlic,Yes
+Sugar,Yogurt,Yes
+Sugar,Peas,Yes
+Sugar,Rice,No
+Sugar,Lentils,Yes
+Sugar,Beans,Yes
+Sugar,Tofu,Yes
+Sugar,Pasta,No
+Sugar,Tuna,Yes
+Sugar,Shrimp,Yes
+Sugar,Turkey,Yes
+Sugar,Beef,No
+Sugar,Pork,No
+Sugar,Cheese,No
+Sugar,Honey,No
+Sugar,Applesauce,Yes
+Sugar,Whole Wheat Bread,Yes
+Sugar,Cottage Cheese,No
+Sugar,Butter,No
+Sugar,Soy Milk,Yes
+Sugar,Dark Chocolate,Yes
+Sugar,Blueberries,Yes
+Sugar,Strawberries,Yes
+Sugar,Oranges,Yes
+Sugar,Grapes,Yes
+Sugar,Pineapple,Yes
+Sugar,Peppers,Yes
+Sugar,Zucchini,Yes
+Sugar,Cucumber,Yes
+Sugar,Celery,Yes
+Sugar,Onions,Yes
+Sugar,Kale,Yes
+Sugar,Brussels Sprouts,Yes
+Sugar,Cauliflower,Yes
+Sugar,Squash,Yes
+Sugar,Sweet Corn,Yes
+Sugar,Mushrooms,Yes
+Cholesterol,Apple,Yes
+Cholesterol,Banana,Yes
+Cholesterol,Mango,No
+Cholesterol,Burger,No
+Cholesterol,Pizza,No
+Cholesterol,Biryani,No
+Cholesterol,Spinach,Yes
+Cholesterol,Broccoli,Yes
+Cholesterol,Chicken,Yes
+Cholesterol,Salmon,Yes
+Cholesterol,Eggs,Yes
+Cholesterol,Milk,No
+Cholesterol,Almonds,Yes
+Cholesterol,Oats,Yes
+Cholesterol,Sweet Potatoes,Yes
+Cholesterol,Quinoa,Yes
+Cholesterol,Greek Yogurt,Yes
+Cholesterol,Tomatoes,Yes
+Cholesterol,Bell Peppers,Yes
+Cholesterol,Carrots,Yes
+Cholesterol,Avocado,Yes
+Cholesterol,Nuts,Yes
+Cholesterol,Chia Seeds,Yes
+Cholesterol,Olive Oil,Yes
+Cholesterol,Garlic,Yes
+Cholesterol,Yogurt,Yes
+Cholesterol,Peas,Yes
+Cholesterol,Rice,No
+Cholesterol,Lentils,Yes
+Cholesterol,Beans,Yes
+Cholesterol,Tofu,Yes
+Cholesterol,Pasta,No
+Cholesterol,Tuna,Yes
+Cholesterol,Shrimp,Yes
+Cholesterol,Turkey,Yes
+Cholesterol,Beef,No
+Cholesterol,Pork,No
+Cholesterol,Cheese,No
+Cholesterol,Honey,No
+Cholesterol,Applesauce,Yes
+Cholesterol,Whole Wheat Bread,Yes
+Cholesterol,Cottage Cheese,No
+Cholesterol,Butter,No
+Cholesterol,Soy Milk,Yes
+Cholesterol,Dark Chocolate,Yes
+Cholesterol,Blueberries,Yes
+Cholesterol,Strawberries,Yes
+Cholesterol,Oranges,Yes
+Cholesterol,Grapes,Yes
+Cholesterol,Pineapple,Yes
+Cholesterol,Peppers,Yes
+Cholesterol,Zucchini,Yes
+Cholesterol,Cucumber,Yes
+Cholesterol,Celery,Yes
+Cholesterol,Onions,Yes
+Cholesterol,Kale,Yes
+Cholesterol,Brussels Sprouts,Yes
+Cholesterol,Cauliflower,Yes
+Cholesterol,Squash,Yes
+Cholesterol,Sweet Corn,Yes
+Cholesterol,Mushrooms,Yes
+    `.trim();
+            const parseCSV = (csv) => {
+                const lines = csv.split('\n');
+                const headers = lines[0].split(',');
+                const result = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const obj = {};
+                    const line = lines[i].split(',');
+                    for (let j = 0; j < headers.length; j++) {
+                        obj[headers[j]] = line[j];
+                    }
+                    result.push(obj);
+                }
+                return result;
+            };
+
+            const data = parseCSV(csvData);
+
+            document.getElementById('checker-form').addEventListener('submit', (event) => {
+                event.preventDefault(); // Prevents page reload
+
+                const disease = document.getElementById('disease').value.trim();
+                const food = document.getElementById('food').value.trim();
+                const resultDiv = document.getElementById('result');
+
+                // Find matching entry
+                const entry = data.find(row => row.disease === disease && row.food === food);
+
+                if (entry) {
+                    resultDiv.textContent = `The food "${food}" is ${entry.Compatible}" for the disease "${disease}".`;
+                } else {
+                    resultDiv.textContent = `No data found for the disease "${disease}" and food "${food}".`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
